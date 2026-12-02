@@ -1,0 +1,528 @@
+{
+  "metrics": {
+    "Standard LLM": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.9866666666666667,
+        "reliability": 0.9866666666666667,
+        "consistency": null,
+        "calibration": 0.9866666666666667,
+        "ece": 0.013333333333333308,
+        "brier": 0.013333333333333334,
+        "mean_u": null,
+        "mean_w": 1.0,
+        "abstention_rate": 0.0,
+        "sample_agreement": null
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.99,
+        "reliability": 0.99,
+        "consistency": null,
+        "calibration": 0.99,
+        "ece": 0.010000000000000009,
+        "brier": 0.01,
+        "mean_u": null,
+        "mean_w": 1.0,
+        "abstention_rate": 0.0,
+        "sample_agreement": null
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 1.0,
+        "reliability": 1.0,
+        "consistency": null,
+        "calibration": 1.0,
+        "ece": 0.0,
+        "brier": 0.0,
+        "mean_u": null,
+        "mean_w": 1.0,
+        "abstention_rate": 0.0,
+        "sample_agreement": null
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.97,
+        "reliability": 0.97,
+        "consistency": null,
+        "calibration": 0.97,
+        "ece": 0.030000000000000027,
+        "brier": 0.03,
+        "mean_u": null,
+        "mean_w": 1.0,
+        "abstention_rate": 0.0,
+        "sample_agreement": null
+      }
+    },
+    "Self-consistency": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": null,
+        "ece": null,
+        "brier": null,
+        "mean_u": null,
+        "mean_w": null,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": null,
+        "ece": null,
+        "brier": null,
+        "mean_u": null,
+        "mean_w": null,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": null,
+        "ece": null,
+        "brier": null,
+        "mean_u": null,
+        "mean_w": null,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.92,
+        "reliability": 0.92,
+        "consistency": 1.0,
+        "calibration": null,
+        "ece": null,
+        "brier": null,
+        "mean_u": null,
+        "mean_w": null,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.7760000000000001
+      }
+    },
+    "UANSR": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.9433333333333334,
+        "reliability": 0.9433333333333334,
+        "consistency": 0.98,
+        "calibration": 0.8160466731148568,
+        "ece": 0.12031504274991915,
+        "brier": 0.07430707754894238,
+        "mean_u": 0.17698170941658573,
+        "mean_w": 0.8230182905834144,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": 0.8408174041352428,
+        "ece": 0.09394591580878023,
+        "brier": 0.06300493751906414,
+        "mean_u": 0.1439459158087802,
+        "mean_w": 0.8560540841912198,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": 0.8641178535399004,
+        "ece": 0.11224545966168081,
+        "brier": 0.04845377222771432,
+        "mean_u": 0.13224545966168072,
+        "mean_w": 0.8677545403383192,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.9,
+        "reliability": 0.9,
+        "consistency": 0.94,
+        "calibration": 0.743204761669427,
+        "ece": 0.15475375277929637,
+        "brier": 0.11146252290004871,
+        "mean_u": 0.25475375277929624,
+        "mean_w": 0.7452462472207035,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.7760000000000001
+      }
+    },
+    "UANSR (token entropy, Sec. 4.2)": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.94,
+        "reliability": 0.94,
+        "consistency": 0.9766666666666667,
+        "calibration": 0.8114931937324485,
+        "ece": 0.12930388046329183,
+        "brier": 0.05997402267139333,
+        "mean_u": 0.17549532888512095,
+        "mean_w": 0.8245046711148791,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.94,
+        "reliability": 0.94,
+        "consistency": 0.99,
+        "calibration": 0.8405914311218509,
+        "ece": 0.09673707717820605,
+        "brier": 0.04975702911495752,
+        "mean_u": 0.14000044399730904,
+        "mean_w": 0.8599995560026908,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": 0.8630558957331231,
+        "ece": 0.11000862492303623,
+        "brier": 0.0334649377946502,
+        "mean_u": 0.13000862492303622,
+        "mean_w": 0.8699913750769638,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.9,
+        "reliability": 0.9,
+        "consistency": 0.94,
+        "calibration": 0.7308322543423715,
+        "ece": 0.18699645605703558,
+        "brier": 0.09670010110457229,
+        "mean_u": 0.2564769177350176,
+        "mean_w": 0.7435230822649825,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.7760000000000001
+      }
+    },
+    "UANSR (lambda = 0)": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": 0.814343614757915,
+        "ece": 0.12698170941658582,
+        "brier": 0.07601013590588429,
+        "mean_u": 0.17698170941658573,
+        "mean_w": 0.8230182905834144,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": 0.8408174041352428,
+        "ece": 0.09394591580878023,
+        "brier": 0.06300493751906414,
+        "mean_u": 0.1439459158087802,
+        "mean_w": 0.8560540841912198,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": 0.8641178535399004,
+        "ece": 0.11224545966168081,
+        "brier": 0.04845377222771432,
+        "mean_u": 0.13224545966168072,
+        "mean_w": 0.8677545403383192,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.92,
+        "reliability": 0.92,
+        "consistency": 1.0,
+        "calibration": 0.7380955865986013,
+        "ece": 0.1747537527792964,
+        "brier": 0.11657169797087442,
+        "mean_u": 0.25475375277929624,
+        "mean_w": 0.7452462472207035,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.7760000000000001
+      }
+    },
+    "UANSR (alpha=1, beta=0)": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.9433333333333334,
+        "reliability": 0.9433333333333334,
+        "consistency": 0.98,
+        "calibration": 0.7947600128963801,
+        "ece": 0.14463008549983813,
+        "brier": 0.08893593936119401,
+        "mean_u": 0.20129675216650475,
+        "mean_w": 0.7987032478334953,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": 0.8216348082704856,
+        "ece": 0.11589183161756039,
+        "brier": 0.0740958706193187,
+        "mean_u": 0.1658918316175604,
+        "mean_w": 0.8341081683824396,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": 0.8442357070798007,
+        "ece": 0.13249091932336146,
+        "brier": 0.06177174064857813,
+        "mean_u": 0.15249091932336145,
+        "mean_w": 0.8475090806766385,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.9,
+        "reliability": 0.9,
+        "consistency": 0.94,
+        "calibration": 0.7184095233388541,
+        "ece": 0.18550750555859247,
+        "brier": 0.1309402068156852,
+        "mean_u": 0.28550750555859244,
+        "mean_w": 0.7144924944414076,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.7760000000000001
+      }
+    },
+    "UANSR (alpha=0, beta=1)": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.9433333333333334,
+        "reliability": 0.9433333333333334,
+        "consistency": 0.98,
+        "calibration": 0.8373333333333333,
+        "ece": 0.09600000000000007,
+        "brier": 0.06266666666666668,
+        "mean_u": 0.15266666666666664,
+        "mean_w": 0.8473333333333333,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": 0.86,
+        "ece": 0.07200000000000001,
+        "brier": 0.054400000000000004,
+        "mean_u": 0.12199999999999997,
+        "mean_w": 0.8780000000000001,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": 0.884,
+        "ece": 0.09199999999999997,
+        "brier": 0.037599999999999995,
+        "mean_u": 0.11199999999999999,
+        "mean_w": 0.8880000000000001,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.9,
+        "reliability": 0.9,
+        "consistency": 0.94,
+        "calibration": 0.768,
+        "ece": 0.12399999999999992,
+        "brier": 0.096,
+        "mean_u": 0.22400000000000003,
+        "mean_w": 0.7760000000000001,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.7760000000000001
+      }
+    },
+    "UANSR + filtering (tau = 0.5)": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.9233333333333333,
+        "reliability": 0.9551724137931035,
+        "consistency": 1.0,
+        "calibration": 0.8284197631421644,
+        "ece": 0.11601706356565503,
+        "brier": 0.06600827354660013,
+        "mean_u": 0.1608446497725515,
+        "mean_w": 0.8391553502274486,
+        "abstention_rate": 0.03333333333333333,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.94,
+        "reliability": 0.9494949494949495,
+        "consistency": 1.0,
+        "calibration": 0.8455501999019689,
+        "ece": 0.08855416367785232,
+        "brier": 0.05966110688328842,
+        "mean_u": 0.1390592141829028,
+        "mean_w": 0.8609407858170973,
+        "abstention_rate": 0.01,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": 0.8641178535399004,
+        "ece": 0.11224545966168081,
+        "brier": 0.04845377222771432,
+        "mean_u": 0.13224545966168072,
+        "mean_w": 0.8677545403383192,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.85,
+        "reliability": 0.9340659340659341,
+        "consistency": 1.0,
+        "calibration": 0.7705546831532166,
+        "ece": 0.15003890399741204,
+        "brier": 0.09220409367359396,
+        "mean_u": 0.2159729699314778,
+        "mean_w": 0.7840270300685221,
+        "abstention_rate": 0.09,
+        "sample_agreement": 0.7760000000000001
+      }
+    },
+    "UANSR-Infer (Sec. 4.3 operator)": {
+      "overall": {
+        "n": 300,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": 0.814343614757915,
+        "ece": 0.12698170941658582,
+        "brier": 0.07601013590588429,
+        "mean_u": 0.17698170941658573,
+        "mean_w": 0.8230182905834144,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8473333333333333
+      },
+      "factual": {
+        "n": 100,
+        "accuracy": 0.95,
+        "reliability": 0.95,
+        "consistency": 1.0,
+        "calibration": 0.8408174041352428,
+        "ece": 0.09394591580878023,
+        "brier": 0.06300493751906414,
+        "mean_u": 0.1439459158087802,
+        "mean_w": 0.8560540841912198,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8780000000000001
+      },
+      "commonsense": {
+        "n": 100,
+        "accuracy": 0.98,
+        "reliability": 0.98,
+        "consistency": 1.0,
+        "calibration": 0.8641178535399004,
+        "ece": 0.11224545966168081,
+        "brier": 0.04845377222771432,
+        "mean_u": 0.13224545966168072,
+        "mean_w": 0.8677545403383192,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.8880000000000001
+      },
+      "arithmetic": {
+        "n": 100,
+        "accuracy": 0.92,
+        "reliability": 0.92,
+        "consistency": 1.0,
+        "calibration": 0.7380955865986013,
+        "ece": 0.1747537527792964,
+        "brier": 0.11657169797087442,
+        "mean_u": 0.25475375277929624,
+        "mean_w": 0.7452462472207035,
+        "abstention_rate": 0.0,
+        "sample_agreement": 0.7760000000000001
+      }
+    }
+  },
+  "summary": {
+    "method": "UANSR",
+    "unit_task": {
+      "accuracy": {
+        "n": 3,
+        "mean": 0.9433333333333334,
+        "std": 0.04041451884327378,
+        "ci_low": 0.8429381029725126,
+        "ci_high": 1.043728563694154
+      },
+      "calibration": {
+        "n": 3,
+        "mean": 0.8160466731148568,
+        "std": 0.06414971381762063,
+        "ci_low": 0.6566899498225142,
+        "ci_high": 0.9754033964071994
+      },
+      "ece_mean_over_tasks": 0.12031504274991915
+    },
+    "unit_query": {
+      "accuracy": {
+        "n": 300,
+        "mean": 0.9433333333333334,
+        "std": 0.23159088211286497,
+        "ci_low": 0.917020331081702,
+        "ci_high": 0.9696463355849647
+      },
+      "calibration": {
+        "n": 300,
+        "mean": 0.8160466731148568,
+        "std": 0.20150334091065886,
+        "ci_low": 0.7931521713334377,
+        "ci_high": 0.8389411748962758
+      },
+      "ece_pooled": 0.12031504274991915
+    }
+  },
+  "elapsed_sec": 1.1028859000653028
+}

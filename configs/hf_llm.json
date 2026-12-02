@@ -1,0 +1,73 @@
+{
+  "name": "hf_llm",
+  "_comment": "Optional real LLM run (requires torch + transformers and a model download).",
+  "data_dir": "data",
+  "output_dir": "results",
+  "dataset_seed": 2024,
+  "tasks": [
+    "factual",
+    "commonsense",
+    "arithmetic"
+  ],
+  "seeds": [
+    42
+  ],
+  "k": 5,
+  "ece_bins": 10,
+  "ci_method": "t",
+  "backend": {
+    "type": "hf",
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "max_new_tokens": 12,
+    "top_k_vocab": 20
+  },
+  "uansr": {
+    "alpha": 0.5,
+    "beta": 0.5,
+    "lam": 0.5,
+    "entropy_source": "sample",
+    "token_entropy_agg": "mean",
+    "tau": null
+  },
+  "main_method": "UANSR",
+  "methods": [
+    {
+      "name": "Standard LLM",
+      "type": "standard_llm"
+    },
+    {
+      "name": "Self-consistency",
+      "type": "self_consistency"
+    },
+    {
+      "name": "UANSR",
+      "type": "uansr",
+      "params": {}
+    }
+  ],
+  "ablations": [
+    {
+      "name": "UANSR (token entropy, Sec. 4.2)",
+      "type": "uansr",
+      "params": {
+        "entropy_source": "token"
+      }
+    },
+    {
+      "name": "UANSR (lambda = 0)",
+      "type": "uansr",
+      "params": {
+        "lam": 0.0
+      }
+    },
+    {
+      "name": "UANSR-Infer (Sec. 4.3 operator)",
+      "type": "uansr_infer",
+      "params": {
+        "psi": "max"
+      }
+    }
+  ]
+}

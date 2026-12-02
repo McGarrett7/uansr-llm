@@ -1,0 +1,166 @@
+% table1_datasets
+\begin{table}[h]
+\centering
+\caption{Dataset Description}
+\label{tab:dataset}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Dataset} & \textbf{Task Type} & \textbf{#Queries} & \textbf{Output Space} & \textbf{Uncertainty Type} \\
+\midrule
+Factual & Knowledge Verification & 100 & Finite (Entities) & Hallucination \\
+Commonsense & Everyday Reasoning & 100 & Open-ended & Ambiguity \\
+Arithmetic & Deterministic Reasoning & 100 & Finite (Numeric) & Conflict \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% table2_representative
+\begin{table}[h]
+\centering
+\caption{Experimental Results of UANSR (representative query per task)}
+\label{tab:results}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Task} & \textbf{Samples} & \textbf{Final Output} & \textbf{u} & \textbf{w} & \textbf{Accuracy} & \textbf{Calibration} \\
+\midrule
+Factual & 5 Paris & Paris & 0.000 & 1.000 & 1.0 & 1.000 \\
+Commonsense & 5 Refrigerator & refrigerator & 0.000 & 1.000 & 1.0 & 1.000 \\
+Arithmetic & 4 Correct / 1 Incorrect (15) & 5 & 0.255 & 0.745 & 1.0 & 0.745 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% table2b_dataset_level
+\begin{table}[h]
+\centering
+\caption{Dataset-level results of UANSR}
+\label{tab:results_dataset}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Task} & \textbf{#Queries} & \textbf{Accuracy} & \textbf{mean u} & \textbf{mean w} & \textbf{Calibration} & \textbf{ECE} \\
+\midrule
+Factual & 100 & 0.960 & 0.138 & 0.862 & 0.861 & 0.098 \\
+Commonsense & 100 & 0.960 & 0.122 & 0.878 & 0.871 & 0.082 \\
+Arithmetic & 100 & 0.840 & 0.283 & 0.717 & 0.717 & 0.123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% table3_baselines
+\begin{table}[h]
+\centering
+\caption{Comparison with Baseline Methods}
+\label{tab:comparison}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Accuracy} & \textbf{Reliability} & \textbf{Consistency} & \textbf{Calibration} \\
+\midrule
+Standard LLM & 0.97 & 0.97 & -- & Overconfident \\
+Self-consistency & 0.92 & 0.92 & 1.00 & Not modeled \\
+UANSR & 0.92 & 0.92 & 0.99 & 0.816 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% table3b_extended
+\begin{table}[h]
+\centering
+\caption{Extended comparison (all methods and ablations, pooled over tasks)}
+\label{tab:comparison_ext}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Method} & \textbf{Confidence} & \textbf{Accuracy} & \textbf{Reliability} & \textbf{Consistency} & \textbf{Calibration} & \textbf{ECE} & \textbf{Brier} & \textbf{Sample agreement} \\
+\midrule
+Standard LLM & implicit 1.0 & 0.967 & 0.967 & -- & 0.967 & 0.033 & 0.033 & -- \\
+Self-consistency & not modelled & 0.920 & 0.920 & 1.000 & -- & -- & -- & 0.844 \\
+UANSR & w = 1 - u & 0.920 & 0.920 & 0.993 & 0.816 & 0.101 & 0.076 & 0.844 \\
+UANSR (token entropy, Sec. 4.2) & w = 1 - u & 0.920 & 0.920 & 0.993 & 0.803 & 0.121 & 0.066 & 0.844 \\
+UANSR (lambda = 0) & w = 1 - u & 0.920 & 0.920 & 1.000 & 0.816 & 0.101 & 0.076 & 0.844 \\
+UANSR (alpha=1, beta=0) & w = 1 - u & 0.923 & 0.923 & 0.990 & 0.795 & 0.129 & 0.092 & 0.844 \\
+UANSR (alpha=0, beta=1) & w = 1 - u & 0.920 & 0.920 & 0.993 & 0.835 & 0.076 & 0.066 & 0.844 \\
+UANSR + filtering (tau = 0.5) & w = 1 - u & 0.900 & 0.941 & 1.000 & 0.830 & 0.100 & 0.068 & 0.844 \\
+UANSR-Infer (Sec. 4.3 operator) & w = 1 - u & 0.920 & 0.920 & 1.000 & 0.816 & 0.101 & 0.076 & 0.844 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% table4_overall
+\begin{table}[h]
+\centering
+\caption{Overall Performance with Confidence Interval (UANSR)}
+\label{tab:overall}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Mean} & \textbf{Std} & \textbf{95\% CI} \\
+\midrule
+Accuracy (unit = task, n=3) & 0.920 & 0.069 & [0.748, 1.092] \\
+Calibration (unit = task, n=3) & 0.816 & 0.086 & [0.602, 1.030] \\
+ECE (mean over tasks) & 0.101 & -- & -- \\
+Accuracy (unit = query, n=300) & 0.920 & 0.272 & [0.889, 0.951] \\
+Calibration (unit = query, n=300) & 0.816 & 0.207 & [0.792, 0.839] \\
+ECE (pooled) & 0.101 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% table5_per_task
+\begin{table}[h]
+\centering
+\caption{Per-task results of all methods}
+\label{tab:per_task}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method} & \textbf{Task} & \textbf{Accuracy} & \textbf{Reliability} & \textbf{Consistency} & \textbf{Calibration} & \textbf{ECE} \\
+\midrule
+Standard LLM & Factual & 0.990 & 0.990 & -- & 0.990 & 0.010 \\
+Standard LLM & Commonsense & 0.990 & 0.990 & -- & 0.990 & 0.010 \\
+Standard LLM & Arithmetic & 0.920 & 0.920 & -- & 0.920 & 0.080 \\
+Self-consistency & Factual & 0.960 & 0.960 & 1.000 & -- & -- \\
+Self-consistency & Commonsense & 0.960 & 0.960 & 1.000 & -- & -- \\
+Self-consistency & Arithmetic & 0.840 & 0.840 & 1.000 & -- & -- \\
+UANSR & Factual & 0.960 & 0.960 & 1.000 & 0.861 & 0.098 \\
+UANSR & Commonsense & 0.960 & 0.960 & 1.000 & 0.871 & 0.082 \\
+UANSR & Arithmetic & 0.840 & 0.840 & 0.980 & 0.717 & 0.123 \\
+UANSR (token entropy, Sec. 4.2) & Factual & 0.960 & 0.960 & 1.000 & 0.854 & 0.103 \\
+UANSR (token entropy, Sec. 4.2) & Commonsense & 0.960 & 0.960 & 1.000 & 0.852 & 0.093 \\
+UANSR (token entropy, Sec. 4.2) & Arithmetic & 0.840 & 0.840 & 0.980 & 0.703 & 0.168 \\
+UANSR (lambda = 0) & Factual & 0.960 & 0.960 & 1.000 & 0.861 & 0.098 \\
+UANSR (lambda = 0) & Commonsense & 0.960 & 0.960 & 1.000 & 0.871 & 0.082 \\
+UANSR (lambda = 0) & Arithmetic & 0.840 & 0.840 & 1.000 & 0.717 & 0.123 \\
+UANSR (alpha=1, beta=0) & Factual & 0.960 & 0.960 & 1.000 & 0.844 & 0.118 \\
+UANSR (alpha=1, beta=0) & Commonsense & 0.960 & 0.960 & 1.000 & 0.853 & 0.100 \\
+UANSR (alpha=1, beta=0) & Arithmetic & 0.850 & 0.850 & 0.970 & 0.689 & 0.170 \\
+UANSR (alpha=0, beta=1) & Factual & 0.960 & 0.960 & 1.000 & 0.878 & 0.078 \\
+UANSR (alpha=0, beta=1) & Commonsense & 0.960 & 0.960 & 1.000 & 0.888 & 0.064 \\
+UANSR (alpha=0, beta=1) & Arithmetic & 0.840 & 0.840 & 0.980 & 0.738 & 0.086 \\
+UANSR + filtering (tau = 0.5) & Factual & 0.950 & 0.969 & 1.000 & 0.868 & 0.097 \\
+UANSR + filtering (tau = 0.5) & Commonsense & 0.960 & 0.960 & 1.000 & 0.871 & 0.082 \\
+UANSR + filtering (tau = 0.5) & Arithmetic & 0.790 & 0.888 & 1.000 & 0.742 & 0.124 \\
+UANSR-Infer (Sec. 4.3 operator) & Factual & 0.960 & 0.960 & 1.000 & 0.861 & 0.098 \\
+UANSR-Infer (Sec. 4.3 operator) & Commonsense & 0.960 & 0.960 & 1.000 & 0.871 & 0.082 \\
+UANSR-Infer (Sec. 4.3 operator) & Arithmetic & 0.840 & 0.840 & 1.000 & 0.717 & 0.123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% table6_across_seeds
+\begin{table}[h]
+\centering
+\caption{Mean ± std across 5 seeds}
+\label{tab:seeds}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Accuracy} & \textbf{Reliability} & \textbf{Consistency} & \textbf{Calibration} & \textbf{ECE} \\
+\midrule
+Standard LLM & 0.975 ± 0.008 & 0.975 ± 0.008 & -- & 0.975 ± 0.008 & 0.025 ± 0.008 \\
+Self-consistency & 0.933 ± 0.011 & 0.933 ± 0.011 & 1.000 ± 0.000 & -- & -- \\
+UANSR & 0.933 ± 0.009 & 0.933 ± 0.009 & 0.987 ± 0.005 & 0.821 ± 0.009 & 0.111 ± 0.015 \\
+UANSR (token entropy, Sec. 4.2) & 0.932 ± 0.009 & 0.932 ± 0.009 & 0.985 ± 0.006 & 0.808 ± 0.006 & 0.123 ± 0.004 \\
+UANSR (lambda = 0) & 0.933 ± 0.011 & 0.933 ± 0.011 & 1.000 ± 0.000 & 0.821 ± 0.008 & 0.112 ± 0.016 \\
+UANSR (alpha=1, beta=0) & 0.933 ± 0.008 & 0.933 ± 0.008 & 0.986 ± 0.004 & 0.802 ± 0.010 & 0.135 ± 0.016 \\
+UANSR (alpha=0, beta=1) & 0.933 ± 0.009 & 0.933 ± 0.009 & 0.987 ± 0.005 & 0.840 ± 0.007 & 0.087 ± 0.014 \\
+UANSR + filtering (tau = 0.5) & 0.915 ± 0.010 & 0.950 ± 0.007 & 1.000 ± 0.000 & 0.834 ± 0.010 & 0.109 ± 0.013 \\
+UANSR-Infer (Sec. 4.3 operator) & 0.933 ± 0.011 & 0.933 ± 0.011 & 1.000 ± 0.000 & 0.821 ± 0.008 & 0.112 ± 0.016 \\
+\bottomrule
+\end{tabular}
+\end{table}
