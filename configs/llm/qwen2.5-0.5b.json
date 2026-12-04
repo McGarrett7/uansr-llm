@@ -65,6 +65,29 @@
       }
     },
     {
+      "name": "UANSR (alpha=1, beta=0)",
+      "type": "uansr",
+      "params": {
+        "alpha": 1.0,
+        "beta": 0.0
+      }
+    },
+    {
+      "name": "UANSR (alpha=0, beta=1)",
+      "type": "uansr",
+      "params": {
+        "alpha": 0.0,
+        "beta": 1.0
+      }
+    },
+    {
+      "name": "UANSR + filtering (tau = 0.5)",
+      "type": "uansr",
+      "params": {
+        "tau": 0.5
+      }
+    },
+    {
       "name": "UANSR-Infer (Sec. 4.3 operator)",
       "type": "uansr_infer",
       "params": {
