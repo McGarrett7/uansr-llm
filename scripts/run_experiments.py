@@ -11,7 +11,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=os.path.join(ROOT, "configs", "paper_setting.json"))
+    ap.add_argument("--config", default=os.path.join(ROOT, "configs", "simulation", "controlled.json"))
     ap.add_argument("--seeds", type=int, nargs="*", help="override seeds")
     ap.add_argument("--lam", type=float, help="override lambda")
     ap.add_argument("--entropy-source", choices=["sample", "token"])

@@ -1,6 +1,6 @@
 {
-  "name": "paper_setting",
-  "_comment": "Reproduces Section 5 setting: k=5, alpha=beta=0.5, fixed seed, simulated sampling whose per-query sample compositions follow Table 2 (factual 4/1, commonsense 4/1, arithmetic 3/2). lambda is NOT specified in the paper (assumed 0.5).",
+  "name": "llm/deepseek-v4.1-flash",
+  "_comment": "Section 5 setting (k=5, alpha=beta=0.5, lambda=0.5, seed 42) with samples from a real LLM via an OpenAI-compatible API. API key from env var UANSR_API_KEY (never stored here). Responses are cached in cache/api so re-runs are free and identical. This endpoint returns no logprobs, so the token-entropy ablation (Sec. 4.2) is omitted.",
   "data_dir": "data",
   "output_dir": "results",
   "dataset_seed": 2024,
@@ -16,37 +16,27 @@
   "ece_bins": 10,
   "ci_method": "t",
   "backend": {
-    "type": "simulator",
-    "scenario": "pattern",
-    "temperature": 1.0,
-    "top_k_vocab": 20,
-    "profiles": {
-      "factual": {
-        "pattern": [
-          4,
-          1
-        ]
-      },
-      "commonsense": {
-        "pattern": [
-          4,
-          1
-        ]
-      },
-      "arithmetic": {
-        "pattern": [
-          3,
-          2
-        ]
-      }
-    }
+    "type": "api",
+    "base_url": "https://inference.14092005.xyz/openai/v1",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "max_tokens": 12,
+    "logprobs": false,
+    "top_logprobs": 20,
+    "api_key_env": "UANSR_API_KEY",
+    "cache_dir": "cache/api",
+    "extra_body": {
+      "enable_thinking": false
+    },
+    "workers": 6
   },
   "uansr": {
     "alpha": 0.5,
     "beta": 0.5,
     "lam": 0.5,
     "entropy_source": "sample",
-    "token_entropy_agg": "mean",
+    "token_entropy_agg": "max",
     "tau": null
   },
   "main_method": "UANSR",
@@ -66,13 +56,6 @@
     }
   ],
   "ablations": [
-    {
-      "name": "UANSR (token entropy, Sec. 4.2)",
-      "type": "uansr",
-      "params": {
-        "entropy_source": "token"
-      }
-    },
     {
       "name": "UANSR (lambda = 0)",
       "type": "uansr",

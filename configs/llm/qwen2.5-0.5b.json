@@ -1,6 +1,6 @@
 {
-  "name": "hf_llm",
-  "_comment": "Optional real LLM run (requires torch + transformers and a model download).",
+  "name": "llm/qwen2.5-0.5b",
+  "_comment": "Optional real LLM run (requires torch + transformers and a model download). top_k=0 / repetition_penalty=1.0 override the model's generation_config defaults so sampling is plain temperature/top-p sampling.",
   "data_dir": "data",
   "output_dir": "results",
   "dataset_seed": 2024,
@@ -20,6 +20,8 @@
     "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
     "temperature": 0.7,
     "top_p": 1.0,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
     "max_new_tokens": 12,
     "top_k_vocab": 20
   },
@@ -28,7 +30,7 @@
     "beta": 0.5,
     "lam": 0.5,
     "entropy_source": "sample",
-    "token_entropy_agg": "mean",
+    "token_entropy_agg": "max",
     "tau": null
   },
   "main_method": "UANSR",

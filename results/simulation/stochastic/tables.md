@@ -1,9 +1,9 @@
-# Results: stochastic_setting
+# Results: simulation/stochastic
 
-- backend: `{'type': 'simulator', 'scenario': 'stochastic', 'temperature': 0.7, 'top_k_vocab': 20, 'profiles': {'factual': {'beta_a': 8.0, 'beta_b': 2.0}, 'commonsense': {'beta_a': 8.0, 'beta_b': 2.0, 'primary_conc': 4.0}, 'arithmetic': {'beta_a': 6.0, 'beta_b': 4.0}}}`
-- k = 5, UANSR params: `{'alpha': 0.5, 'beta': 0.5, 'lam': 0.5, 'entropy_source': 'sample', 'token_entropy_agg': 'mean', 'tau': None}`
+- backend: `{'type': 'simulator', 'scenario': 'stochastic', 'temperature': 0.7, 'top_k_vocab': 20, 'greedy_mode': 'sample', 'greedy_temperature': 0.3, 'profiles': {'factual': {'beta_a': 8.0, 'beta_b': 2.0}, 'commonsense': {'beta_a': 8.0, 'beta_b': 2.0, 'primary_conc': 4.0}, 'arithmetic': {'beta_a': 6.0, 'beta_b': 4.0}}}`
+- k = 5, UANSR params: `{'alpha': 0.5, 'beta': 0.5, 'lam': 0.5, 'entropy_source': 'sample', 'token_entropy_agg': 'max', 'tau': None}`
 - seeds: [42, 43, 44, 45, 46] (Tables 1-5 use seed 42)
-- runtime (seed 42): 0.79 s
+- runtime (seed 42): 0.83 s
 
 ## Dataset Description
 
@@ -33,21 +33,21 @@
 
 | Method | Accuracy | Reliability | Consistency | Calibration |
 |---|---|---|---|---|
-| Standard LLM | 0.97 | 0.97 | -- | Overconfident |
+| Standard LLM | 0.95 | 0.95 | -- | Overconfident |
 | Self-consistency | 0.92 | 0.92 | 1.00 | Not modeled |
-| UANSR | 0.92 | 0.92 | 0.99 | 0.816 |
+| UANSR | 0.92 | 0.92 | 1.00 | 0.816 |
 
 ## Extended comparison (all methods and ablations, pooled over tasks)
 
 | Method | Confidence | Accuracy | Reliability | Consistency | Calibration | ECE | Brier | Sample agreement |
 |---|---|---|---|---|---|---|---|---|
-| Standard LLM | implicit 1.0 | 0.967 | 0.967 | -- | 0.967 | 0.033 | 0.033 | -- |
+| Standard LLM | implicit 1.0 | 0.953 | 0.953 | -- | 0.953 | 0.047 | 0.047 | -- |
 | Self-consistency | not modelled | 0.920 | 0.920 | 1.000 | -- | -- | -- | 0.844 |
-| UANSR | w = 1 - u | 0.920 | 0.920 | 0.993 | 0.816 | 0.101 | 0.076 | 0.844 |
-| UANSR (token entropy, Sec. 4.2) | w = 1 - u | 0.920 | 0.920 | 0.993 | 0.803 | 0.121 | 0.066 | 0.844 |
+| UANSR | w = 1 - u | 0.920 | 0.920 | 1.000 | 0.816 | 0.101 | 0.076 | 0.844 |
+| UANSR (token entropy, Sec. 4.2) | w = 1 - u | 0.917 | 0.917 | 0.983 | 0.801 | 0.125 | 0.067 | 0.844 |
 | UANSR (lambda = 0) | w = 1 - u | 0.920 | 0.920 | 1.000 | 0.816 | 0.101 | 0.076 | 0.844 |
-| UANSR (alpha=1, beta=0) | w = 1 - u | 0.923 | 0.923 | 0.990 | 0.795 | 0.129 | 0.092 | 0.844 |
-| UANSR (alpha=0, beta=1) | w = 1 - u | 0.920 | 0.920 | 0.993 | 0.835 | 0.076 | 0.066 | 0.844 |
+| UANSR (alpha=1, beta=0) | w = 1 - u | 0.920 | 0.920 | 1.000 | 0.797 | 0.126 | 0.090 | 0.844 |
+| UANSR (alpha=0, beta=1) | w = 1 - u | 0.920 | 0.920 | 1.000 | 0.835 | 0.076 | 0.066 | 0.844 |
 | UANSR + filtering (tau = 0.5) | w = 1 - u | 0.900 | 0.941 | 1.000 | 0.830 | 0.100 | 0.068 | 0.844 |
 | UANSR-Infer (Sec. 4.3 operator) | w = 1 - u | 0.920 | 0.920 | 1.000 | 0.816 | 0.101 | 0.076 | 0.844 |
 
@@ -66,27 +66,27 @@
 
 | Method | Task | Accuracy | Reliability | Consistency | Calibration | ECE |
 |---|---|---|---|---|---|---|
-| Standard LLM | Factual | 0.990 | 0.990 | -- | 0.990 | 0.010 |
-| Standard LLM | Commonsense | 0.990 | 0.990 | -- | 0.990 | 0.010 |
-| Standard LLM | Arithmetic | 0.920 | 0.920 | -- | 0.920 | 0.080 |
+| Standard LLM | Factual | 0.970 | 0.970 | -- | 0.970 | 0.030 |
+| Standard LLM | Commonsense | 0.950 | 0.950 | -- | 0.950 | 0.050 |
+| Standard LLM | Arithmetic | 0.940 | 0.940 | -- | 0.940 | 0.060 |
 | Self-consistency | Factual | 0.960 | 0.960 | 1.000 | -- | -- |
 | Self-consistency | Commonsense | 0.960 | 0.960 | 1.000 | -- | -- |
 | Self-consistency | Arithmetic | 0.840 | 0.840 | 1.000 | -- | -- |
 | UANSR | Factual | 0.960 | 0.960 | 1.000 | 0.861 | 0.098 |
 | UANSR | Commonsense | 0.960 | 0.960 | 1.000 | 0.871 | 0.082 |
-| UANSR | Arithmetic | 0.840 | 0.840 | 0.980 | 0.717 | 0.123 |
-| UANSR (token entropy, Sec. 4.2) | Factual | 0.960 | 0.960 | 1.000 | 0.854 | 0.103 |
-| UANSR (token entropy, Sec. 4.2) | Commonsense | 0.960 | 0.960 | 1.000 | 0.852 | 0.093 |
-| UANSR (token entropy, Sec. 4.2) | Arithmetic | 0.840 | 0.840 | 0.980 | 0.703 | 0.168 |
+| UANSR | Arithmetic | 0.840 | 0.840 | 1.000 | 0.717 | 0.123 |
+| UANSR (token entropy, Sec. 4.2) | Factual | 0.960 | 0.960 | 1.000 | 0.849 | 0.101 |
+| UANSR (token entropy, Sec. 4.2) | Commonsense | 0.960 | 0.960 | 1.000 | 0.850 | 0.096 |
+| UANSR (token entropy, Sec. 4.2) | Arithmetic | 0.830 | 0.830 | 0.950 | 0.703 | 0.178 |
 | UANSR (lambda = 0) | Factual | 0.960 | 0.960 | 1.000 | 0.861 | 0.098 |
 | UANSR (lambda = 0) | Commonsense | 0.960 | 0.960 | 1.000 | 0.871 | 0.082 |
 | UANSR (lambda = 0) | Arithmetic | 0.840 | 0.840 | 1.000 | 0.717 | 0.123 |
 | UANSR (alpha=1, beta=0) | Factual | 0.960 | 0.960 | 1.000 | 0.844 | 0.118 |
 | UANSR (alpha=1, beta=0) | Commonsense | 0.960 | 0.960 | 1.000 | 0.853 | 0.100 |
-| UANSR (alpha=1, beta=0) | Arithmetic | 0.850 | 0.850 | 0.970 | 0.689 | 0.170 |
+| UANSR (alpha=1, beta=0) | Arithmetic | 0.840 | 0.840 | 1.000 | 0.695 | 0.160 |
 | UANSR (alpha=0, beta=1) | Factual | 0.960 | 0.960 | 1.000 | 0.878 | 0.078 |
 | UANSR (alpha=0, beta=1) | Commonsense | 0.960 | 0.960 | 1.000 | 0.888 | 0.064 |
-| UANSR (alpha=0, beta=1) | Arithmetic | 0.840 | 0.840 | 0.980 | 0.738 | 0.086 |
+| UANSR (alpha=0, beta=1) | Arithmetic | 0.840 | 0.840 | 1.000 | 0.738 | 0.086 |
 | UANSR + filtering (tau = 0.5) | Factual | 0.950 | 0.969 | 1.000 | 0.868 | 0.097 |
 | UANSR + filtering (tau = 0.5) | Commonsense | 0.960 | 0.960 | 1.000 | 0.871 | 0.082 |
 | UANSR + filtering (tau = 0.5) | Arithmetic | 0.790 | 0.888 | 1.000 | 0.742 | 0.124 |
@@ -98,12 +98,12 @@
 
 | Method | Accuracy | Reliability | Consistency | Calibration | ECE |
 |---|---|---|---|---|---|
-| Standard LLM | 0.975 ± 0.008 | 0.975 ± 0.008 | -- | 0.975 ± 0.008 | 0.025 ± 0.008 |
+| Standard LLM | 0.944 ± 0.006 | 0.944 ± 0.006 | -- | 0.944 ± 0.006 | 0.056 ± 0.006 |
 | Self-consistency | 0.933 ± 0.011 | 0.933 ± 0.011 | 1.000 ± 0.000 | -- | -- |
-| UANSR | 0.933 ± 0.009 | 0.933 ± 0.009 | 0.987 ± 0.005 | 0.821 ± 0.009 | 0.111 ± 0.015 |
-| UANSR (token entropy, Sec. 4.2) | 0.932 ± 0.009 | 0.932 ± 0.009 | 0.985 ± 0.006 | 0.808 ± 0.006 | 0.123 ± 0.004 |
+| UANSR | 0.933 ± 0.011 | 0.933 ± 0.011 | 1.000 ± 0.000 | 0.821 ± 0.008 | 0.112 ± 0.016 |
+| UANSR (token entropy, Sec. 4.2) | 0.931 ± 0.009 | 0.931 ± 0.009 | 0.985 ± 0.004 | 0.805 ± 0.006 | 0.124 ± 0.005 |
 | UANSR (lambda = 0) | 0.933 ± 0.011 | 0.933 ± 0.011 | 1.000 ± 0.000 | 0.821 ± 0.008 | 0.112 ± 0.016 |
-| UANSR (alpha=1, beta=0) | 0.933 ± 0.008 | 0.933 ± 0.008 | 0.986 ± 0.004 | 0.802 ± 0.010 | 0.135 ± 0.016 |
-| UANSR (alpha=0, beta=1) | 0.933 ± 0.009 | 0.933 ± 0.009 | 0.987 ± 0.005 | 0.840 ± 0.007 | 0.087 ± 0.014 |
+| UANSR (alpha=1, beta=0) | 0.933 ± 0.011 | 0.933 ± 0.011 | 1.000 ± 0.000 | 0.802 ± 0.010 | 0.135 ± 0.016 |
+| UANSR (alpha=0, beta=1) | 0.933 ± 0.011 | 0.933 ± 0.011 | 1.000 ± 0.000 | 0.840 ± 0.007 | 0.087 ± 0.015 |
 | UANSR + filtering (tau = 0.5) | 0.915 ± 0.010 | 0.950 ± 0.007 | 1.000 ± 0.000 | 0.834 ± 0.010 | 0.109 ± 0.013 |
 | UANSR-Infer (Sec. 4.3 operator) | 0.933 ± 0.011 | 0.933 ± 0.011 | 1.000 ± 0.000 | 0.821 ± 0.008 | 0.112 ± 0.016 |

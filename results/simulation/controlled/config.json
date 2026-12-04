@@ -1,5 +1,5 @@
 {
-  "name": "stochastic_setting",
+  "name": "simulation/controlled",
   "data_dir": "data",
   "output_dir": "results",
   "dataset_seed": 2024,
@@ -9,33 +9,35 @@
     "arithmetic"
   ],
   "seeds": [
-    42,
-    43,
-    44,
-    45,
-    46
+    42
   ],
   "k": 5,
   "ece_bins": 10,
   "ci_method": "t",
   "backend": {
     "type": "simulator",
-    "scenario": "stochastic",
-    "temperature": 0.7,
+    "scenario": "pattern",
+    "temperature": 1.0,
     "top_k_vocab": 20,
+    "greedy_mode": "gold",
     "profiles": {
       "factual": {
-        "beta_a": 8.0,
-        "beta_b": 2.0
+        "pattern": [
+          4,
+          1
+        ]
       },
       "commonsense": {
-        "beta_a": 8.0,
-        "beta_b": 2.0,
-        "primary_conc": 4.0
+        "pattern": [
+          4,
+          1
+        ]
       },
       "arithmetic": {
-        "beta_a": 6.0,
-        "beta_b": 4.0
+        "pattern": [
+          3,
+          2
+        ]
       }
     }
   },
@@ -44,7 +46,7 @@
     "beta": 0.5,
     "lam": 0.5,
     "entropy_source": "sample",
-    "token_entropy_agg": "mean",
+    "token_entropy_agg": "max",
     "tau": null
   },
   "main_method": "UANSR",
@@ -109,5 +111,5 @@
       }
     }
   ],
-  "_comment": "Seeded stochastic simulation: latent answer distribution per query (pi_gold ~ Beta), k=5 samples at temperature 0.7, 5 seeds."
+  "_comment": "Reproduces Section 5 setting: k=5, alpha=beta=0.5, fixed seed, simulated sampling whose per-query sample compositions follow Table 2 (factual 4/1, commonsense 4/1, arithmetic 3/2). lambda is NOT specified in the paper (assumed 0.5). SANITY CHECK ONLY: with greedy_mode='gold' and the gold answer always in the majority, every method is correct by construction, so this setting cannot show that UANSR is better than the baselines."
 }

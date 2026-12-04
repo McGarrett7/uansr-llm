@@ -10,15 +10,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from uansr.algorithm import UANSR, UANSRConfig  # noqa: E402
 from uansr.baselines import majority_answer  # noqa: E402
 from uansr.data import build_all, load_dataset, save_datasets  # noqa: E402
-from uansr.experiment import merge_config, run_experiment  # noqa: E402
+from uansr.experiment import merge_config, overall_summary, run_experiment  # noqa: E402
 from uansr.extraction import PropositionExtractor, parse_integer  # noqa: E402
 from uansr.generation import make_simulator  # noqa: E402
-from uansr.metrics import expected_calibration_error  # noqa: E402
+from uansr.generation.api_backend import APIBackend, entropies_from_logprobs  # noqa: E402
+from uansr.generation.hf_backend import answer_span, query_seed  # noqa: E402
+from uansr.metrics import compute_all, expected_calibration_error  # noqa: E402
 from uansr.schema import KnowledgeItem, Prediction, Query, Sample  # noqa: E402
-from uansr.semantic import default_similarity  # noqa: E402
+from uansr.semantic import default_similarity, similarity_with_numeric_closeness  # noqa: E402
 from uansr.stats import summarize  # noqa: E402
 from uansr.symbolic import Rule, infer, propagate, resolve_conflicts  # noqa: E402
-from uansr.uncertainty import sample_entropy, uncertainty_score  # noqa: E402
+from uansr.uncertainty import sample_entropy, token_entropy, uncertainty_score  # noqa: E402
 
 PARIS = Query(qid="t-0", task="factual", question="In which city is the Eiffel Tower located?",
               gold="Paris", distractors=["Berlin"], aliases={"Paris": []},
@@ -69,6 +71,38 @@ class TestExtraction(unittest.TestCase):
         self.assertEqual(ex.extract("3+2=? five", ARITH), "5")
         self.assertIsNone(ex.extract("no idea", ARITH))
 
+    def test_compound_number_words(self):
+        self.assertEqual(parse_integer("The answer is thirty-five"), 35)
+        self.assertEqual(parse_integer("twenty one"), 21)
+        self.assertEqual(parse_integer("one hundred and twenty"), 120)
+        self.assertEqual(parse_integer("It is one hundred forty-four."), 144)
+        self.assertEqual(parse_integer("two thousand and five"), 2005)
+
+    def test_hyphen_is_operator_not_sign(self):
+        self.assertEqual(parse_integer("47-12=35"), 35)
+        self.assertEqual(parse_integer("12-47"), 47)
+        self.assertEqual(parse_integer("The result is -3"), -3)
+
+    def test_free_form_sentences(self):
+        ex = PropositionExtractor()
+        for t in ["The city of Paris", "Paris is the answer", "I think it's Paris.",
+                  "The answer is Paris, not Berlin."]:
+            self.assertEqual(ex.extract(t, PARIS), "Paris", t)
+        self.assertEqual(ex.extract("Probably Berlin", PARIS), "Berlin")
+        q = Query(qid="t-3", task="factual", question="?", gold="New York City",
+                  distractors=["Boston"], aliases={"New York City": ["New York", "NYC"]})
+        self.assertEqual(ex.extract("It is located in New York City, USA", q), "New York City")
+        self.assertEqual(ex.extract("Somewhere unknown", q), "somewhere unknown")  # open-ended kept
+
+    def test_plural_surface_forms(self):
+        ex = PropositionExtractor()
+        q = Query(qid="t-5", task="commonsense", question="Where do cows sleep on a farm?",
+                  gold="barn", distractors=["kennel", "garage"])
+        for t in ["In barns", "barns", "Barn.", "They sleep in barns at night"]:
+            self.assertEqual(ex.extract(t, q), "barn", t)
+        self.assertEqual(ex.extract("garages", q), "garage")
+        self.assertEqual(ex.extract("Runway", q), "runway")  # unrelated answer is not mapped
+
 
 class TestAlgorithm(unittest.TestCase):
     def test_paper_factual_case(self):
@@ -97,6 +131,15 @@ class TestAlgorithm(unittest.TestCase):
         res = algo.run(PARIS, [S("Paris", [0.2]), S("Paris", [0.4]), S("Berlin", [0.9]),
                                S("Paris", [0.3]), S("Paris", [0.1])])
         self.assertAlmostEqual(res.selected.uncertainty, 0.25)
+
+    def test_token_entropy_not_length_biased(self):
+        # same decision-token entropy; the 3-token answer must not look more certain
+        short = token_entropy([[0.6]])
+        long_ = token_entropy([[0.6, 0.01, 0.01]])
+        self.assertAlmostEqual(short, long_)
+        self.assertLess(token_entropy([[0.6, 0.01, 0.01]], agg="mean"), short)  # the old bias
+        with self.assertRaises(ValueError):
+            UANSRConfig(token_entropy_agg="median")
 
     def test_threshold_abstains(self):
         algo = UANSR(UANSRConfig(tau=0.1))
@@ -155,8 +198,27 @@ class TestMetrics(unittest.TestCase):
 
     def test_similarity(self):
         self.assertEqual(default_similarity("5", "5"), 1.0)
-        self.assertAlmostEqual(default_similarity("5", "6"), 1 - 1 / 6)
+        self.assertEqual(default_similarity("5", "6"), 0.0)  # no partial credit for numbers
+        self.assertAlmostEqual(similarity_with_numeric_closeness("5", "6"), 1 - 1 / 6)
         self.assertLess(default_similarity("refrigerator", "cabinet"), 0.3)
+
+    def test_semantic_does_not_leak_gold_on_ties(self):
+        # 5 different answers, gold (35) in the middle of symmetric distractors:
+        # with no majority, s_j must not single out the gold answer
+        q = Query(qid="t-4", task="arithmetic", question="47-12=?", gold="35",
+                  distractors=["36", "34", "45", "25"], relation="equals", subject="47-12")
+        res = UANSR(UANSRConfig()).run(q, [S("36"), S("34"), S("35"), S("45"), S("25")])
+        self.assertEqual(len({round(c.score, 12) for c in res.candidates}), 1)
+        self.assertEqual(res.answer, "36")  # tie -> first occurrence, as self-consistency
+
+    def test_overall_summary_handles_missing_ece(self):
+        cfg = merge_config({"tasks": ["factual", "arithmetic"]})
+        preds = [Prediction("a", "factual", "UANSR", "Paris", True, 0.8),
+                 Prediction("b", "arithmetic", "UANSR", None, False, None)]
+        metrics = {"UANSR": {t: compute_all([p for p in preds if p.task == t]) for t in cfg["tasks"]}}
+        metrics["UANSR"]["overall"] = compute_all(preds)
+        s = overall_summary(cfg, {"metrics": metrics, "predictions": {"UANSR": preds}})
+        self.assertAlmostEqual(s["unit_task"]["ece_mean_over_tasks"], 0.2)
 
 
 class TestData(unittest.TestCase):
@@ -171,6 +233,11 @@ class TestData(unittest.TestCase):
                           data["arithmetic"][0].distractors[0]), ("3+2=?", "5", "6"))
         for q in data["arithmetic"]:
             self.assertEqual(str(eval(q.question[:-2])), q.gold)  # noqa: S307 (trusted, generated)
+        questions = {q.subject: q.question for q in data["factual"]}
+        self.assertEqual(questions["Big Ben"], "In which city is Big Ben located?")
+        self.assertEqual(questions["Eiffel Tower"], "In which city is the Eiffel Tower located?")
+        self.assertEqual(questions["United States"], "What is the capital city of the United States?")
+        self.assertEqual(questions["France"], "What is the capital city of France?")
         with tempfile.TemporaryDirectory() as d:
             paths = save_datasets(data, d)
             self.assertEqual(load_dataset(paths["factual"])[5].to_dict(), data["factual"][5].to_dict())
@@ -194,9 +261,159 @@ class TestSimulator(unittest.TestCase):
         for s in make_simulator(7, "stochastic").sample(q, 5):
             self.assertTrue(all(0.0 <= e <= 1.0 for e in s.token_entropies))
 
+    def test_greedy_modes(self):
+        data = build_all()
+        qs = data["arithmetic"]
+        ex = PropositionExtractor()
+        pat = make_simulator(1, "pattern", profiles={"arithmetic": {"pattern": [3, 2]}})
+        self.assertEqual(pat.cfg.greedy_mode, "gold")
+        stoch = make_simulator(1, "stochastic")
+        self.assertEqual(stoch.cfg.greedy_mode, "sample")
+        oracle = make_simulator(1, "stochastic", greedy_mode="oracle")
+        sampled, argmax = [], []
+        for q in qs:
+            stoch.sample(q, 5)
+            oracle.sample(q, 5)
+            _, pi = stoch.answer_distribution(q, 5)
+            argmax.append(int(pi.argmax()) == 0)
+            self.assertEqual(oracle.greedy(q).text, ([q.gold] + q.distractors)[int(pi.argmax())])
+            sampled.append(ex.is_correct(q, ex.extract(stoch.greedy(q).text, q)))
+        # the non-oracle single output makes mistakes the oracle does not
+        self.assertLess(sum(sampled), sum(argmax))
+        self.assertEqual(stoch.greedy(qs[3]).text, stoch.greedy(qs[3]).text)  # deterministic
+        with self.assertRaises(ValueError):
+            make_simulator(1, "stochastic", greedy_mode="nope")
+
+
+class TestAPIBackend(unittest.TestCase):
+    """OpenAI-compatible backend with the HTTP call mocked (no network, no key leak)."""
+
+    def _backend(self, cache_dir):
+        os.environ["UANSR_TEST_KEY"] = "dummy"
+        return APIBackend(base_url="https://example.invalid/v1", model="m", seed=42,
+                          api_key_env="UANSR_TEST_KEY", cache_dir=cache_dir, logprobs=False)
+
+    def test_requests_seeds_and_cache(self):
+        with tempfile.TemporaryDirectory() as d:
+            b = self._backend(d)
+            calls = []
+
+            def fake_post(body):
+                calls.append(body)
+                return {"choices": [{"message": {"content": "The answer is Paris.\nextra"}}]}
+            b._post = fake_post
+            ss = b.sample(PARIS, 5)
+            self.assertEqual([s.text for s in ss], ["The answer is Paris."] * 5)
+            self.assertEqual(len({c["seed"] for c in calls}), 5)
+            self.assertTrue(all(c["temperature"] == 0.7 and "logprobs" not in c for c in calls))
+            g = b.greedy(PARIS)
+            self.assertEqual(calls[-1]["temperature"], 0.0)
+            self.assertNotIn("top_p", calls[-1])
+            n = len(calls)
+            b.sample(PARIS, 5)
+            b.greedy(PARIS)
+            self.assertEqual(len(calls), n)  # served from cache
+            self.assertEqual(g.token_entropies, [])
+
+    def test_prefetch_fills_cache_with_same_requests(self):
+        with tempfile.TemporaryDirectory() as d:
+            b = self._backend(d)
+            calls = []
+
+            def fake_post(body):
+                calls.append(body)
+                return {"choices": [{"message": {"content": f"ans {body['seed']}"}}]}
+            b._post = fake_post
+            qs = [PARIS, ARITH]
+            b.prefetch(qs, 5, workers=8)
+            self.assertEqual(len(calls), 12)
+            seq = [[s.text for s in b.sample(q, 5)] + [b.greedy(q).text] for q in qs]
+            self.assertEqual(len(calls), 12)  # the loop is served entirely from cache
+            b2 = self._backend(None)
+            b2._post = fake_post
+            self.assertEqual(seq, [[s.text for s in b2.sample(q, 5)] + [b2.greedy(q).text] for q in qs])
+
+    def test_special_tokens_stripped(self):
+        b = self._backend(None)
+        b._post = lambda body: {"choices": [{"message": {"content": "Paris<｜begin▁of▁sentence｜>"}}]}
+        self.assertEqual(b.greedy(PARIS).text, "Paris")
+
+    def test_rate_limit_waits_then_succeeds(self):
+        import io
+        import urllib.error
+        from unittest import mock
+        b = self._backend(None)
+        b.max_rate_wait = 0.05
+        responses = [urllib.error.HTTPError("u", 429, "limit", {}, io.BytesIO(b'{"error":"limit"}')),
+                     urllib.error.HTTPError("u", 429, "limit", {}, io.BytesIO(b'{"error":"limit"}'))]
+
+        class Ok:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"choices": [{"message": {"content": "Paris"}}]}'
+
+        def fake_urlopen(req, timeout):
+            if responses:
+                raise responses.pop(0)
+            return Ok()
+        with mock.patch("urllib.request.urlopen", fake_urlopen), \
+                mock.patch.object(b, "_on_rate_limit", wraps=b._on_rate_limit) as spy, \
+                mock.patch("sys.stderr", io.StringIO()):
+            self.assertEqual(b.greedy(PARIS).text, "Paris")
+        self.assertEqual(spy.call_count, 2)
+        self.assertEqual(b._rate_wait, 0.0)  # reset after success
+
+    def test_truncated_cache_file_is_refetched(self):
+        with tempfile.TemporaryDirectory() as d:
+            b = self._backend(d)
+            b._post = lambda body: {"choices": [{"message": {"content": "Paris"}}]}
+            b.greedy(PARIS)
+            for root, _, files in os.walk(d):
+                for f in files:
+                    with open(os.path.join(root, f), "w") as fh:
+                        fh.write('{"choi')  # simulate a kill mid-write
+            self.assertEqual(b.greedy(PARIS).text, "Paris")
+
+    def test_missing_key(self):
+        os.environ.pop("UANSR_MISSING_KEY", None)
+        with self.assertRaises(RuntimeError):
+            APIBackend(base_url="https://x/v1", model="m", api_key_env="UANSR_MISSING_KEY", cache_dir=None)
+
+    def test_entropies_from_logprobs(self):
+        content = [{"token": "Paris", "logprob": -0.1,
+                    "top_logprobs": [{"logprob": math.log(0.5)}, {"logprob": math.log(0.5)}]},
+                   {"token": ".", "logprob": -0.01, "top_logprobs": [{"logprob": 0.0}]}]
+        texts, ents, total = entropies_from_logprobs(content, 20)
+        self.assertEqual(texts, ["Paris", "."])
+        self.assertAlmostEqual(ents[0], 1.0)
+        self.assertEqual(ents[1], 0.0)
+        self.assertAlmostEqual(total, -0.11)
+
+
+class TestHFHelpers(unittest.TestCase):
+    """Pure helpers of the HF backend (no torch / model needed)."""
+
+    def test_answer_span(self):
+        self.assertEqual(answer_span(["The", " answer", " is", " Paris", "."]), (3, 4))
+        self.assertEqual(answer_span(["Par", "is"]), (0, 2))
+        self.assertEqual(answer_span(["It", " is", " in", " New", " York", " City", "."]), (3, 6))
+        self.assertEqual(answer_span(["The", " ans", "wer", " is", " 3", "5"]), (4, 6))
+        self.assertEqual(answer_span(["."]), (0, 1))  # nothing recognisable: full range
+        self.assertEqual(answer_span([]), (0, 0))
+
+    def test_query_seed(self):
+        self.assertEqual(query_seed(42, "fact-001"), query_seed(42, "fact-001"))
+        self.assertNotEqual(query_seed(42, "fact-001"), query_seed(42, "fact-002"))
+        self.assertNotEqual(query_seed(42, "fact-001"), query_seed(43, "fact-001"))
+
 
 class TestEndToEnd(unittest.TestCase):
-    def test_paper_setting_runs(self):
+    def test_controlled_simulation_runs(self):
         with tempfile.TemporaryDirectory() as d:
             cfg = merge_config({"name": "e2e", "data_dir": "data", "output_dir": "out",
                                 "backend": {"type": "simulator", "scenario": "pattern", "profiles": {

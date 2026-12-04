@@ -1,6 +1,5 @@
 {
-  "name": "stochastic_setting",
-  "_comment": "Seeded stochastic simulation: latent answer distribution per query (pi_gold ~ Beta), k=5 samples at temperature 0.7, 5 seeds.",
+  "name": "simulation/stochastic",
   "data_dir": "data",
   "output_dir": "results",
   "dataset_seed": 2024,
@@ -24,6 +23,8 @@
     "scenario": "stochastic",
     "temperature": 0.7,
     "top_k_vocab": 20,
+    "greedy_mode": "sample",
+    "greedy_temperature": 0.3,
     "profiles": {
       "factual": {
         "beta_a": 8.0,
@@ -45,7 +46,7 @@
     "beta": 0.5,
     "lam": 0.5,
     "entropy_source": "sample",
-    "token_entropy_agg": "mean",
+    "token_entropy_agg": "max",
     "tau": null
   },
   "main_method": "UANSR",
@@ -109,5 +110,6 @@
         "psi": "max"
       }
     }
-  ]
+  ],
+  "_comment": "Seeded stochastic simulation: latent answer distribution per query (pi_gold ~ Beta), k=5 samples at temperature 0.7, 5 seeds. The Standard LLM output is one low-temperature draw (greedy_mode='sample', T_g=0.3), not argmax of the latent distribution (that would be an oracle)."
 }

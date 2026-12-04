@@ -20,7 +20,7 @@ from .stats import summarize
 from .symbolic import infer
 
 DEFAULT_CONFIG: Dict[str, Any] = {
-    "name": "paper_setting",
+    "name": "simulation/controlled",
     "data_dir": "data",
     "output_dir": "results",
     "dataset_seed": 2024,
@@ -31,7 +31,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "ci_method": "t",
     "backend": {"type": "simulator", "scenario": "pattern", "temperature": 1.0, "top_k_vocab": 20},
     "uansr": {"alpha": 0.5, "beta": 0.5, "lam": 0.5, "entropy_source": "sample",
-              "token_entropy_agg": "mean", "tau": None},
+              "token_entropy_agg": "max", "tau": None},
     "main_method": "UANSR",
     "methods": [
         {"name": "Standard LLM", "type": "standard_llm"},
@@ -112,6 +112,9 @@ def run_seed(cfg: Dict[str, Any], seed: int, data: Dict[str, List[Query]]) -> Di
     preds: Dict[str, List[Prediction]] = {m["name"]: [] for m, _, _ in methods}
     records: List[Dict[str, Any]] = []
     t0 = time.perf_counter()
+    if hasattr(backend, "prefetch"):  # API backend: fetch all requests concurrently into the cache
+        backend.prefetch([q for task in cfg["tasks"] for q in data[task]], k,
+                         workers=cfg["backend"].get("workers", 24))
     for task in cfg["tasks"]:
         for q in data[task]:
             samples = backend.sample(q, k)
@@ -164,11 +167,13 @@ def overall_summary(cfg: Dict[str, Any], seed_result: Dict[str, Any]) -> Dict[st
     from .metrics import calibration_scores
     task_acc = [m[t]["accuracy"] for t in cfg["tasks"]]
     task_cal = [m[t]["calibration"] for t in cfg["tasks"] if m[t]["calibration"] is not None]
+    # a task whose predictions were all filtered out (tau) has no ECE
+    task_ece = [m[t]["ece"] for t in cfg["tasks"] if m[t]["ece"] is not None]
     return {
         "method": name,
         "unit_task": {"accuracy": summarize(task_acc, method=cfg["ci_method"]),
                       "calibration": summarize(task_cal, method=cfg["ci_method"]),
-                      "ece_mean_over_tasks": float(sum(m[t]["ece"] for t in cfg["tasks"]) / len(cfg["tasks"]))},
+                      "ece_mean_over_tasks": float(sum(task_ece) / len(task_ece)) if task_ece else None},
         "unit_query": {"accuracy": summarize([float(p.correct) for p in preds], method=cfg["ci_method"]),
                        "calibration": summarize(calibration_scores(preds), method=cfg["ci_method"]),
                        "ece_pooled": m["overall"]["ece"]},

@@ -10,7 +10,17 @@ Generative model per query x (deterministic given (seed, qid)):
         as [4, 1] (4 x gold, 1 x first distractor) -- this reproduces the
         sample compositions reported in Table 2 of the paper;
   * temperature T: sampling distribution pi_T ~ pi^(1/T);
-  * k samples ~ Categorical(pi_T); greedy output = argmax pi;
+  * k samples ~ Categorical(pi_T);
+  * single "greedy" output (Standard LLM baseline), ``greedy_mode``:
+      - "sample" (default for "stochastic"): one draw from pi^(1/T_g) with a
+        low T_g (``greedy_temperature``, default 0.3) on its own RNG stream.
+        A single deterministic decode inherits the model's per-query errors;
+        it does not get to read the latent distribution.
+      - "oracle": argmax pi. NOT a fair baseline: the k samples only see pi
+        through k noisy draws while this output reads pi directly, so
+        majority voting / UANSR can never beat it in expectation.
+      - "gold" (default for "pattern"): always the gold answer, as in the
+        paper's Table 3 setting (every method is then correct by construction);
   * token-level entropies of the answer span: the decision token carries the
     top-K distribution (pi_T over candidates + leak epsilon over the other
     K - |C| vocabulary slots), the remaining answer tokens are near
@@ -71,6 +81,11 @@ class SimulatorConfig:
     leak: float = 0.02                  # mass on non-candidate tokens at decision token
     surface_variation: bool = True
     profiles: Dict[str, TaskProfile] = field(default_factory=lambda: dict(DEFAULT_PROFILES))
+    greedy_mode: Optional[str] = None   # "sample" | "oracle" | "gold"; None = scenario default
+    greedy_temperature: float = 0.3     # T_g for greedy_mode = "sample"
+
+
+GREEDY_MODES = ("sample", "oracle", "gold")
 
 
 class SimulatedLLM(LLMBackend):
@@ -80,6 +95,10 @@ class SimulatedLLM(LLMBackend):
         self.cfg = cfg or SimulatorConfig()
         if self.cfg.scenario not in ("pattern", "stochastic"):
             raise ValueError("scenario must be 'pattern' or 'stochastic'")
+        if self.cfg.greedy_mode is None:
+            self.cfg.greedy_mode = "gold" if self.cfg.scenario == "pattern" else "sample"
+        if self.cfg.greedy_mode not in GREEDY_MODES:
+            raise ValueError(f"greedy_mode must be one of {GREEDY_MODES}")
         self._dist_cache: Dict[str, Tuple[List[str], np.ndarray]] = {}
         self._k = 5  # last k used by sample(); greedy() uses the same latent distribution
 
@@ -112,8 +131,8 @@ class SimulatedLLM(LLMBackend):
         self._dist_cache[key] = (answers, pi)
         return answers, pi
 
-    def _tempered(self, pi: np.ndarray) -> np.ndarray:
-        t = self.cfg.temperature
+    def _tempered(self, pi: np.ndarray, t: Optional[float] = None) -> np.ndarray:
+        t = self.cfg.temperature if t is None else t
         if t <= 0:
             out = np.zeros_like(pi)
             out[int(np.argmax(pi))] = 1.0
@@ -176,23 +195,30 @@ class SimulatedLLM(LLMBackend):
 
     def greedy(self, query: Query) -> Sample:
         answers, pi = self.answer_distribution(query, self._k)
-        if self.cfg.scenario == "pattern":
-            i = 0  # in the paper the single-output baseline returns the true answer
-        else:
-            i = int(np.argmax(pi))
         rng = self._rng(query.qid, 2)
+        mode = self.cfg.greedy_mode
+        if mode == "gold":
+            i, pi_g = 0, pi  # paper setting: the single-output baseline returns the true answer
+        elif mode == "oracle":
+            i, pi_g = int(np.argmax(pi)), pi
+        else:  # "sample"
+            pi_g = self._tempered(pi, self.cfg.greedy_temperature)
+            i = int(rng.choice(len(answers), p=pi_g))
         return Sample(text=answers[i],
-                      token_entropies=self._token_entropies(answers[i], pi, rng),
-                      logprob=float(np.log(pi[i])))
+                      token_entropies=self._token_entropies(answers[i], pi_g, rng),
+                      logprob=float(np.log(max(pi_g[i], 1e-12))))
 
 
 def make_simulator(seed: int, scenario: str, temperature: float = 1.0,
                    top_k_vocab: int = 20, profiles: Optional[Dict[str, dict]] = None,
-                   surface_variation: bool = True) -> SimulatedLLM:
+                   surface_variation: bool = True, greedy_mode: Optional[str] = None,
+                   greedy_temperature: float = 0.3) -> SimulatedLLM:
     prof = dict(DEFAULT_PROFILES)
     for task, p in (profiles or {}).items():
         base = prof.get(task, TaskProfile())
         prof[task] = TaskProfile(**{**base.__dict__, **p})
     return SimulatedLLM(SimulatorConfig(seed=seed, scenario=scenario, temperature=temperature,
                                         top_k_vocab=top_k_vocab, profiles=prof,
-                                        surface_variation=surface_variation))
+                                        surface_variation=surface_variation,
+                                        greedy_mode=greedy_mode,
+                                        greedy_temperature=greedy_temperature))

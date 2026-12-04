@@ -1,0 +1,282 @@
+[
+  {
+    "n_wrong": 0,
+    "mode": "concentrated",
+    "pattern": [
+      5
+    ],
+    "n_queries": 300,
+    "n_per_task": {
+      "factual": 100,
+      "commonsense": 100,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 1.0,
+    "uansr_acc": 1.0,
+    "uansr_mean_w": 1.0,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 1.0
+      },
+      "commonsense": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 1.0
+      },
+      "arithmetic": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 1.0
+      }
+    }
+  },
+  {
+    "n_wrong": 1,
+    "mode": "concentrated",
+    "pattern": [
+      4,
+      1
+    ],
+    "n_queries": 300,
+    "n_per_task": {
+      "factual": 100,
+      "commonsense": 100,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 1.0,
+    "uansr_acc": 1.0,
+    "uansr_mean_w": 0.7445412464587147,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.7445412464587143
+      },
+      "commonsense": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.7445412464587143
+      },
+      "arithmetic": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.7445412464587143
+      }
+    }
+  },
+  {
+    "n_wrong": 2,
+    "mode": "concentrated",
+    "pattern": [
+      3,
+      2
+    ],
+    "n_queries": 300,
+    "n_per_task": {
+      "factual": 100,
+      "commonsense": 100,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 1.0,
+    "uansr_acc": 1.0,
+    "uansr_mean_w": 0.5909171699604742,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.5909171699604743
+      },
+      "commonsense": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.5909171699604743
+      },
+      "arithmetic": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.5909171699604743
+      }
+    }
+  },
+  {
+    "n_wrong": 2,
+    "mode": "spread",
+    "pattern": [
+      3,
+      1,
+      1
+    ],
+    "n_queries": 300,
+    "n_per_task": {
+      "factual": 100,
+      "commonsense": 100,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 1.0,
+    "uansr_acc": 1.0,
+    "uansr_mean_w": 0.5047818583457956,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.5047818583457956
+      },
+      "commonsense": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.5047818583457956
+      },
+      "arithmetic": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.5047818583457956
+      }
+    }
+  },
+  {
+    "n_wrong": 3,
+    "mode": "concentrated",
+    "pattern": [
+      2,
+      3
+    ],
+    "n_queries": 300,
+    "n_per_task": {
+      "factual": 100,
+      "commonsense": 100,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 0.0,
+    "uansr_acc": 0.0,
+    "uansr_mean_w": 0.5909171699604742,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 0.0,
+        "uansr_acc": 0.0,
+        "uansr_mean_w": 0.5909171699604743
+      },
+      "commonsense": {
+        "self_consistency_acc": 0.0,
+        "uansr_acc": 0.0,
+        "uansr_mean_w": 0.5909171699604743
+      },
+      "arithmetic": {
+        "self_consistency_acc": 0.0,
+        "uansr_acc": 0.0,
+        "uansr_mean_w": 0.5909171699604743
+      }
+    }
+  },
+  {
+    "n_wrong": 3,
+    "mode": "spread",
+    "pattern": [
+      2,
+      1,
+      1,
+      1
+    ],
+    "n_queries": 155,
+    "n_per_task": {
+      "factual": 54,
+      "commonsense": 1,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 1.0,
+    "uansr_acc": 1.0,
+    "uansr_mean_w": 0.2861353116146786,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.28613531161467853
+      },
+      "commonsense": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.28613531161467853
+      },
+      "arithmetic": {
+        "self_consistency_acc": 1.0,
+        "uansr_acc": 1.0,
+        "uansr_mean_w": 0.2861353116146786
+      }
+    }
+  },
+  {
+    "n_wrong": 4,
+    "mode": "concentrated",
+    "pattern": [
+      1,
+      4
+    ],
+    "n_queries": 300,
+    "n_per_task": {
+      "factual": 100,
+      "commonsense": 100,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 0.0,
+    "uansr_acc": 0.0,
+    "uansr_mean_w": 0.7445412464587147,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 0.0,
+        "uansr_acc": 0.0,
+        "uansr_mean_w": 0.7445412464587143
+      },
+      "commonsense": {
+        "self_consistency_acc": 0.0,
+        "uansr_acc": 0.0,
+        "uansr_mean_w": 0.7445412464587143
+      },
+      "arithmetic": {
+        "self_consistency_acc": 0.0,
+        "uansr_acc": 0.0,
+        "uansr_mean_w": 0.7445412464587143
+      }
+    }
+  },
+  {
+    "n_wrong": 4,
+    "mode": "spread",
+    "pattern": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "n_queries": 101,
+    "n_per_task": {
+      "factual": 1,
+      "commonsense": 0,
+      "arithmetic": 100
+    },
+    "standard_llm_acc": 1.0,
+    "self_consistency_acc": 0.24752475247524752,
+    "uansr_acc": 0.24752475247524752,
+    "uansr_mean_w": 0.09999999999999996,
+    "per_task": {
+      "factual": {
+        "self_consistency_acc": 0.0,
+        "uansr_acc": 0.0,
+        "uansr_mean_w": 0.09999999999999998
+      },
+      "arithmetic": {
+        "self_consistency_acc": 0.25,
+        "uansr_acc": 0.25,
+        "uansr_mean_w": 0.09999999999999996
+      }
+    }
+  }
+]

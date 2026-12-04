@@ -8,8 +8,15 @@ sample proposition (unparseable samples contribute 0):
     s_j = (1/k) * sum_i sim(c_j, p^(i))
 
 sim = 1 for identical propositions; otherwise character-trigram cosine for
-text and relative closeness for integers. The similarity function is
+text and 0 for two different integers. The similarity function is
 pluggable (e.g. an embedding model) via ``SemanticScorer(sim_fn=...)``.
+
+Distinct integers are deliberately *not* given partial similarity: an
+arithmetic result is either right or wrong, and a closeness score
+(``numeric_similarity``) would reward the answer lying in the middle of the
+other samples. Because the arithmetic distractors are built around the gold
+answer (gold +/- 1, gold +/- 10), that would leak the gold answer into s_j.
+``numeric_similarity`` is kept for opt-in experiments only.
 """
 from __future__ import annotations
 
@@ -44,6 +51,15 @@ def numeric_similarity(a: int, b: int) -> float:
 
 
 def default_similarity(a: str, b: str) -> float:
+    if a == b:
+        return 1.0
+    if _as_int(a) is not None and _as_int(b) is not None:
+        return 0.0  # different numbers: no partial credit (see module docstring)
+    return trigram_cosine(a, b)
+
+
+def similarity_with_numeric_closeness(a: str, b: str) -> float:
+    """Opt-in variant: relative closeness for integers (leaks gold, see docstring)."""
     if a == b:
         return 1.0
     ia, ib = _as_int(a), _as_int(b)

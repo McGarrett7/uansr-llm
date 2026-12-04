@@ -28,7 +28,7 @@ from typing import List, Optional, Sequence
 from .extraction import PropositionExtractor
 from .semantic import SemanticScorer
 from .schema import Candidate, KnowledgeItem, Query, Sample
-from .uncertainty import (ENTROPY_SOURCES, PHI, disagreement, sample_entropy,
+from .uncertainty import (ENTROPY_SOURCES, PHI, TOKEN_AGGS, disagreement, sample_entropy,
                           token_entropy, uncertainty_score)
 
 
@@ -39,13 +39,15 @@ class UANSRConfig:
     beta: float = 0.5                # disagreement weight (paper: 0.5)
     lam: float = 0.5                 # lambda for semantic consistency (NOT given in paper)
     entropy_source: str = "sample"   # "sample" (Alg. 1) | "token" (Sec. 4.2)
-    token_entropy_agg: str = "mean"  # mean | max | first
+    token_entropy_agg: str = "max"   # max | mean | first ("mean" is length-biased)
     tau: Optional[float] = None      # hard filtering threshold; None = off
     phi: str = "linear"              # w = phi(u) = 1 - u
 
     def __post_init__(self) -> None:
         if self.entropy_source not in ENTROPY_SOURCES:
             raise ValueError(f"entropy_source must be one of {ENTROPY_SOURCES}")
+        if self.token_entropy_agg not in TOKEN_AGGS:
+            raise ValueError(f"token_entropy_agg must be one of {TOKEN_AGGS}")
         if self.k < 1:
             raise ValueError("k must be >= 1")
 

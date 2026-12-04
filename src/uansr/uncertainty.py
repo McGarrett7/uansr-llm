@@ -7,8 +7,15 @@ Two entropy sources are supported because the paper describes both:
     Shannon entropy of the empirical distribution of candidates among the k
     samples, normalised by ln(k) so that H in [0, 1].
   * ``"token"`` (Section 4.2: "entropy of the token-level probability
-    distribution associated with p"): mean normalised token entropy of the
-    answer span, averaged over the samples that produced candidate c_j.
+    distribution associated with p"): normalised token entropy of the
+    answer span aggregated per sample, averaged over the samples that
+    produced candidate c_j.
+
+Per-sample aggregation defaults to ``"max"``: the most uncertain token of the
+answer span. ``"mean"`` is length-biased -- after the first (decision) token
+the remaining tokens of a multi-token answer ("New York City") are almost
+deterministic, so averaging lowers H for long answers regardless of how
+uncertain the model actually was.
 """
 from __future__ import annotations
 
@@ -44,9 +51,14 @@ def sample_entropy(counts: Sequence[int], k: int) -> float:
     return normalized_entropy(np.asarray(counts, dtype=float) / k, k)
 
 
+TOKEN_AGGS = ("max", "mean", "first")
+
+
 def token_entropy(per_sample_token_entropies: Iterable[Sequence[float]],
-                  agg: str = "mean") -> float:
+                  agg: str = "max") -> float:
     """Average (over samples of one candidate) of the aggregated token entropy."""
+    if agg not in TOKEN_AGGS:
+        raise ValueError(f"agg must be one of {TOKEN_AGGS}")
     vals = []
     for ents in per_sample_token_entropies:
         if not ents:

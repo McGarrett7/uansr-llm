@@ -1,7 +1,14 @@
 """Robustness sweep (supports the abstract's claim about tolerating incorrect
 samples): number of incorrect samples out of k = 5 is varied from 0 to 4,
 either concentrated on one hallucinated alternative or spread over several.
-Reports accuracy and mean confidence of the three methods on all 300 queries.
+
+A "spread" pattern with m wrong samples needs m distinct distractors, so only
+queries with at least m distractors are used for it. The number of queries
+actually used is reported overall and per task (a task with no usable query
+is reported as n = 0 and excluded, not counted as 300).
+
+The Standard LLM output in 'pattern' mode is the gold answer by construction
+(greedy_mode = "gold"), so its column is a reference line, not a result.
 """
 import argparse
 import json
@@ -29,29 +36,38 @@ def main() -> None:
                          "uansr": {"lam": args.lam}})
     data = load_or_build(os.path.join(ROOT, base["data_dir"]), base["tasks"], base["dataset_seed"])
     rows = []
-    print(f"{'#wrong/5':<9}{'mode':<14}{'StdLLM':>8}{'SC':>8}{'UANSR':>8}{'UANSR w':>9}")
+    print(f"{'#wrong/5':<9}{'mode':<14}{'n':>5}  {'n per task (F/C/A)':<20}"
+          f"{'StdLLM':>8}{'SC':>8}{'UANSR':>8}{'UANSR w':>9}")
     for n_wrong, mode, pat in patterns(k):
-        # spread patterns need >= n_wrong distractors; the arithmetic/factual sets have >= 2-4
         usable = {t: [q for q in qs if len(q.distractors) >= len(pat) - 1] for t, qs in data.items()}
+        tasks = [t for t in base["tasks"] if usable[t]]
         cfg = dict(base)
-        cfg["backend"] = {"type": "simulator", "scenario": "pattern",
-                          "profiles": {t: {"pattern": pat} for t in base["tasks"]}}
-        res = run_seed(cfg, args.seed, usable)
+        cfg["tasks"] = tasks
+        cfg["backend"] = {"type": "simulator", "scenario": "pattern", "greedy_mode": "gold",
+                          "profiles": {t: {"pattern": pat} for t in tasks}}
+        res = run_seed(cfg, args.seed, {t: usable[t] for t in tasks})
         m = res["metrics"]
+        n_per_task = {t: len(usable[t]) for t in base["tasks"]}
         row = {"n_wrong": n_wrong, "mode": mode, "pattern": pat,
-               "n_queries": sum(len(v) for v in usable.values()),
+               "n_queries": sum(n_per_task.values()), "n_per_task": n_per_task,
                "standard_llm_acc": m["Standard LLM"]["overall"]["accuracy"],
                "self_consistency_acc": m["Self-consistency"]["overall"]["accuracy"],
                "uansr_acc": m["UANSR"]["overall"]["accuracy"],
-               "uansr_mean_w": m["UANSR"]["overall"]["mean_w"]}
+               "uansr_mean_w": m["UANSR"]["overall"]["mean_w"],
+               "per_task": {t: {"self_consistency_acc": m["Self-consistency"][t]["accuracy"],
+                                "uansr_acc": m["UANSR"][t]["accuracy"],
+                                "uansr_mean_w": m["UANSR"][t]["mean_w"]} for t in tasks}}
         rows.append(row)
-        print(f"{n_wrong:<9}{mode:<14}{row['standard_llm_acc']:>8.3f}{row['self_consistency_acc']:>8.3f}"
+        per = "/".join(str(n_per_task[t]) for t in base["tasks"])
+        print(f"{n_wrong:<9}{mode:<14}{row['n_queries']:>5}  {per:<20}"
+              f"{row['standard_llm_acc']:>8.3f}{row['self_consistency_acc']:>8.3f}"
               f"{row['uansr_acc']:>8.3f}{row['uansr_mean_w']:>9.3f}")
-    out = os.path.join(ROOT, "results", "noise_sweep.json")
+    out = os.path.join(ROOT, "results", "simulation", "noise_sweep.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(rows, fh, indent=2)
-    print(f"\nNote: in 'pattern' mode the Standard LLM greedy output is the gold answer by construction.\n"
+    print("\nNote: Standard LLM = gold answer by construction in 'pattern' mode (reference only).\n"
+          "Rows with n < 300 use only the queries that have enough distractors (see n per task).\n"
           f"Written to {out}")
 
 

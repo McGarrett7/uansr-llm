@@ -1,9 +1,9 @@
-# Results: paper_setting
+# Results: simulation/controlled
 
-- backend: `{'type': 'simulator', 'scenario': 'pattern', 'temperature': 1.0, 'top_k_vocab': 20, 'profiles': {'factual': {'pattern': [4, 1]}, 'commonsense': {'pattern': [4, 1]}, 'arithmetic': {'pattern': [3, 2]}}}`
-- k = 5, UANSR params: `{'alpha': 0.5, 'beta': 0.5, 'lam': 0.5, 'entropy_source': 'sample', 'token_entropy_agg': 'mean', 'tau': None}`
+- backend: `{'type': 'simulator', 'scenario': 'pattern', 'temperature': 1.0, 'top_k_vocab': 20, 'greedy_mode': 'gold', 'profiles': {'factual': {'pattern': [4, 1]}, 'commonsense': {'pattern': [4, 1]}, 'arithmetic': {'pattern': [3, 2]}}}`
+- k = 5, UANSR params: `{'alpha': 0.5, 'beta': 0.5, 'lam': 0.5, 'entropy_source': 'sample', 'token_entropy_agg': 'max', 'tau': None}`
 - seeds: [42] (Tables 1-5 use seed 42)
-- runtime (seed 42): 0.93 s
+- runtime (seed 42): 0.78 s
 
 ## Dataset Description
 
@@ -44,7 +44,7 @@
 | Standard LLM | implicit 1.0 | 1.000 | 1.000 | -- | 1.000 | 0.000 | 0.000 | -- |
 | Self-consistency | not modelled | 1.000 | 1.000 | 1.000 | -- | -- | -- | 0.733 |
 | UANSR | w = 1 - u | 1.000 | 1.000 | 1.000 | 0.693 | 0.307 | 0.099 | 0.733 |
-| UANSR (token entropy, Sec. 4.2) | w = 1 - u | 1.000 | 1.000 | 1.000 | 0.755 | 0.245 | 0.064 | 0.733 |
+| UANSR (token entropy, Sec. 4.2) | w = 1 - u | 1.000 | 1.000 | 1.000 | 0.751 | 0.249 | 0.066 | 0.733 |
 | UANSR (lambda = 0) | w = 1 - u | 1.000 | 1.000 | 1.000 | 0.693 | 0.307 | 0.099 | 0.733 |
 | UANSR (alpha=1, beta=0) | w = 1 - u | 1.000 | 1.000 | 1.000 | 0.653 | 0.347 | 0.123 | 0.733 |
 | UANSR (alpha=0, beta=1) | w = 1 - u | 1.000 | 1.000 | 1.000 | 0.733 | 0.267 | 0.080 | 0.733 |
@@ -75,8 +75,8 @@
 | UANSR | Factual | 1.000 | 1.000 | 1.000 | 0.745 | 0.255 |
 | UANSR | Commonsense | 1.000 | 1.000 | 1.000 | 0.745 | 0.255 |
 | UANSR | Arithmetic | 1.000 | 1.000 | 1.000 | 0.591 | 0.409 |
-| UANSR (token entropy, Sec. 4.2) | Factual | 1.000 | 1.000 | 1.000 | 0.801 | 0.199 |
-| UANSR (token entropy, Sec. 4.2) | Commonsense | 1.000 | 1.000 | 1.000 | 0.798 | 0.202 |
+| UANSR (token entropy, Sec. 4.2) | Factual | 1.000 | 1.000 | 1.000 | 0.793 | 0.207 |
+| UANSR (token entropy, Sec. 4.2) | Commonsense | 1.000 | 1.000 | 1.000 | 0.793 | 0.207 |
 | UANSR (token entropy, Sec. 4.2) | Arithmetic | 1.000 | 1.000 | 1.000 | 0.665 | 0.335 |
 | UANSR (lambda = 0) | Factual | 1.000 | 1.000 | 1.000 | 0.745 | 0.255 |
 | UANSR (lambda = 0) | Commonsense | 1.000 | 1.000 | 1.000 | 0.745 | 0.255 |

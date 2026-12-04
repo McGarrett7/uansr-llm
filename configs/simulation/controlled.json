@@ -1,0 +1,115 @@
+{
+  "name": "simulation/controlled",
+  "_comment": "Reproduces Section 5 setting: k=5, alpha=beta=0.5, fixed seed, simulated sampling whose per-query sample compositions follow Table 2 (factual 4/1, commonsense 4/1, arithmetic 3/2). lambda is NOT specified in the paper (assumed 0.5). SANITY CHECK ONLY: with greedy_mode='gold' and the gold answer always in the majority, every method is correct by construction, so this setting cannot show that UANSR is better than the baselines.",
+  "data_dir": "data",
+  "output_dir": "results",
+  "dataset_seed": 2024,
+  "tasks": [
+    "factual",
+    "commonsense",
+    "arithmetic"
+  ],
+  "seeds": [
+    42
+  ],
+  "k": 5,
+  "ece_bins": 10,
+  "ci_method": "t",
+  "backend": {
+    "type": "simulator",
+    "scenario": "pattern",
+    "temperature": 1.0,
+    "top_k_vocab": 20,
+    "greedy_mode": "gold",
+    "profiles": {
+      "factual": {
+        "pattern": [
+          4,
+          1
+        ]
+      },
+      "commonsense": {
+        "pattern": [
+          4,
+          1
+        ]
+      },
+      "arithmetic": {
+        "pattern": [
+          3,
+          2
+        ]
+      }
+    }
+  },
+  "uansr": {
+    "alpha": 0.5,
+    "beta": 0.5,
+    "lam": 0.5,
+    "entropy_source": "sample",
+    "token_entropy_agg": "max",
+    "tau": null
+  },
+  "main_method": "UANSR",
+  "methods": [
+    {
+      "name": "Standard LLM",
+      "type": "standard_llm"
+    },
+    {
+      "name": "Self-consistency",
+      "type": "self_consistency"
+    },
+    {
+      "name": "UANSR",
+      "type": "uansr",
+      "params": {}
+    }
+  ],
+  "ablations": [
+    {
+      "name": "UANSR (token entropy, Sec. 4.2)",
+      "type": "uansr",
+      "params": {
+        "entropy_source": "token"
+      }
+    },
+    {
+      "name": "UANSR (lambda = 0)",
+      "type": "uansr",
+      "params": {
+        "lam": 0.0
+      }
+    },
+    {
+      "name": "UANSR (alpha=1, beta=0)",
+      "type": "uansr",
+      "params": {
+        "alpha": 1.0,
+        "beta": 0.0
+      }
+    },
+    {
+      "name": "UANSR (alpha=0, beta=1)",
+      "type": "uansr",
+      "params": {
+        "alpha": 0.0,
+        "beta": 1.0
+      }
+    },
+    {
+      "name": "UANSR + filtering (tau = 0.5)",
+      "type": "uansr",
+      "params": {
+        "tau": 0.5
+      }
+    },
+    {
+      "name": "UANSR-Infer (Sec. 4.3 operator)",
+      "type": "uansr_infer",
+      "params": {
+        "psi": "max"
+      }
+    }
+  ]
+}

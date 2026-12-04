@@ -9,7 +9,7 @@ from typing import Dict, List
 from ..schema import Query
 from .arithmetic import generate_arithmetic
 from .commonsense import COMMONSENSE
-from .factual import CAPITALS, DISTRACTOR_ALIASES, LANDMARKS
+from .factual import CAPITALS, DISTRACTOR_ALIASES, LANDMARKS, NO_ARTICLE, WITH_ARTICLE
 
 TASKS = ("factual", "commonsense", "arithmetic")
 
@@ -30,7 +30,7 @@ def build_factual(seed: int = 2024) -> List[Query]:
     pool_capital = sorted({g for _, g, _, _ in CAPITALS})
     out: List[Query] = []
     groups = [
-        ("located_in", "In which city is the {s} located?", LANDMARKS, pool_landmark),
+        ("located_in", "In which city is {s} located?", LANDMARKS, pool_landmark),
         ("capital_of", "What is the capital city of {s}?", CAPITALS, pool_capital),
     ]
     for relation, template, rows, pool in groups:
@@ -43,9 +43,13 @@ def build_factual(seed: int = 2024) -> List[Query]:
             for d in distractors:
                 if d in DISTRACTOR_ALIASES:
                     aliases[d] = list(DISTRACTOR_ALIASES[d])
+            if relation == "located_in":
+                name = subj if subj in NO_ARTICLE else f"the {subj}"
+            else:
+                name = f"the {subj}" if subj in WITH_ARTICLE else subj
             out.append(Query(
                 qid=f"fact-{len(out):03d}", task="factual",
-                question=template.format(s=subj), gold=gold, distractors=distractors,
+                question=template.format(s=name), gold=gold, distractors=distractors,
                 aliases=aliases, relation=relation, subject=subj,
                 meta={"statement": f"{relation}({subj}, {gold})"},
             ))

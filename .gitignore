@@ -2,8 +2,11 @@ __pycache__/
 *.pyc
 *.egg-info/
 .venv/
-results/*/seed_*/predictions.jsonl
-docs/build/
+results/**/seed_*/predictions.jsonl
 
 # exclude docs
 docs/
+
+# API response cache and local secrets
+cache/
+.env

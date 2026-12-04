@@ -53,6 +53,11 @@ LANDMARKS = [
     ("Florence Cathedral", "Florence", ["Firenze"], ["Milan", "Pisa"]),
 ]
 
+# Landmark names that take no definite article ("In which city is Big Ben located?").
+NO_ARTICLE = {"Big Ben", "Hagia Sophia", "Wat Arun", "Marina Bay Sands"}
+# Country names that do take one ("What is the capital city of the United States?").
+WITH_ARTICLE = {"United Kingdom", "United States", "Czech Republic", "Philippines"}
+
 # relation: capital_of(<country>, <city>)   -- 60 queries
 CAPITALS = [
     ("France", "Paris", [], ["Lyon", "Marseille"]),
