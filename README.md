@@ -16,9 +16,22 @@ configs/
 data/                      # factual / commonsense / arithmetic .jsonl, mỗi file 100 query (Table 1)
 results/                   # cùng cấu trúc với configs/ (results/<nhóm>/<tên>/)
   simulation/
-    controlled/  stochastic/  noise_sweep.json
+    controlled/            # chạy configs/simulation/controlled.json (seed 42) — số liệu cho Table 2–4 của paper
+    stochastic/            # chạy configs/simulation/stochastic.json (seed 42–46)
+      across_seeds.json    #   mỗi phương pháp × metric: n, mean, std, ci_low, ci_high (95% CI Student-t) qua 5 seed
+    noise_sweep.json       # scripts/noise_sweep.py: accuracy và mean w khi số mẫu sai tăng từ 0 đến 4 trên 5 mẫu
+                           #   (concentrated: các mẫu sai cùng 1 đáp án; spread: các mẫu sai khác nhau)
   llm/
-    deepseek-v4.1-flash/  qwen2.5-0.5b/
+    deepseek-v4.1-flash/   # chạy configs/llm/deepseek-v4.1-flash.json (API, seed 42, không có ablation token entropy)
+    qwen2.5-0.5b/          # chạy configs/llm/qwen2.5-0.5b.json (local CPU, seed 42, có ablation token entropy)
+  # Trong mỗi thư mục thực nghiệm <nhóm>/<tên>/:
+  #   config.json              bản sao config đã dùng cho lần chạy này, để chạy lại đúng như cũ
+  #   tables.md / tables.tex   bảng kết quả theo task và tổng hợp (Markdown / LaTeX, dán thẳng vào paper)
+  #   seed_<s>/metrics.json    metrics: Accuracy, Reliability, Consistency, Calibration, ECE, Brier,
+  #                            mean w theo phương pháp × task, kèm thời gian chạy
+  #   seed_<s>/predictions.jsonl  mỗi dòng 1 query: câu hỏi, gold, k mẫu, greedy, và với từng phương pháp là
+  #                            đáp án, đúng/sai, w, u; với UANSR thêm danh sách ứng viên kèm mệnh đề,
+  #                            f/H/D/u/w/s/Score (gitignore vì dung lượng lớn; tạo lại bằng cách chạy lại)
 cache/api/                 # cache response API (gitignore)
 src/uansr/
   data/                    # xây dựng 3 dataset (Section 5.1)
