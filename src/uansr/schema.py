@@ -1,4 +1,4 @@
-"""Core data structures shared across the UANSR pipeline."""
+"""Các cấu trúc dữ liệu cốt lõi dùng chung trong toàn bộ pipeline UANSR."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
@@ -7,11 +7,11 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class Query:
-    """One evaluation query x with its ground truth.
+    """Một query đánh giá x cùng với ground truth của nó.
 
-    ``aliases`` maps a canonical answer to alternative surface forms
-    (e.g. ``"refrigerator" -> ["fridge"]``). ``relation``/``subject`` are used
-    to render the symbolic proposition, e.g. ``located_in(Eiffel Tower, Paris)``.
+    ``aliases`` ánh xạ một câu trả lời chuẩn sang các dạng bề mặt thay thế
+    (ví dụ ``"refrigerator" -> ["fridge"]``). ``relation``/``subject`` được dùng
+    để biểu diễn proposition ký hiệu, ví dụ ``located_in(Eiffel Tower, Paris)``.
     """
 
     qid: str
@@ -34,11 +34,11 @@ class Query:
 
 @dataclass
 class Sample:
-    """One stochastic LLM output S^(i).
+    """Một output ngẫu nhiên S^(i) của LLM.
 
-    ``token_entropies``: normalised entropy in [0,1] of the next-token
-    distribution at every token of the *answer span*.
-    ``logprob``: sequence log-probability of the answer span (if available).
+    ``token_entropies``: entropy đã chuẩn hóa trong [0,1] của phân phối
+    next-token tại mỗi token của *answer span*.
+    ``logprob``: log-probability của chuỗi answer span (nếu có).
     """
 
     text: str
@@ -48,7 +48,7 @@ class Sample:
 
 @dataclass
 class Candidate:
-    """A group of identical propositions c_j and all signals of Algorithm 1."""
+    """Một nhóm các proposition giống hệt nhau c_j cùng mọi tín hiệu của Algorithm 1."""
 
     answer: str
     proposition: str
@@ -60,13 +60,13 @@ class Candidate:
     confidence: float     # w_j = phi(u_j) = 1 - u_j
     semantic: float       # s_j
     score: float          # Score(c_j) = f_j * w_j + lambda * s_j
-    first_index: int = 0  # position of first occurrence (deterministic tie-break)
-    filtered: bool = False  # True if removed by threshold tau
+    first_index: int = 0  # vị trí xuất hiện đầu tiên (phá hòa tất định)
+    filtered: bool = False  # True nếu bị loại bởi threshold tau
 
 
 @dataclass
 class KnowledgeItem:
-    """Element (p_i, v_i, u_i) of the knowledge base K / K' (plus w_i)."""
+    """Phần tử (p_i, v_i, u_i) của cơ sở tri thức K / K' (kèm w_i)."""
 
     proposition: str
     truth: int
@@ -79,14 +79,14 @@ class KnowledgeItem:
 
 @dataclass
 class Prediction:
-    """Final output of one method on one query."""
+    """Output cuối cùng của một phương pháp trên một query."""
 
     qid: str
     task: str
     method: str
-    answer: Optional[str]          # None => abstained / unparseable
+    answer: Optional[str]          # None => từ chối trả lời / không parse được
     correct: bool
-    confidence: Optional[float]    # None => confidence not modelled
+    confidence: Optional[float]    # None => không mô hình hóa confidence
     uncertainty: Optional[float] = None
     agrees_with_majority: Optional[bool] = None
     extra: Dict[str, Any] = field(default_factory=dict)

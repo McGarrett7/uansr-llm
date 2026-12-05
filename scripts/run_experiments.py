@@ -1,4 +1,4 @@
-"""Run an experiment config and write results/<name>/{tables.md,tables.tex,...}."""
+"""Chạy một config thí nghiệm và ghi results/<name>/{tables.md,tables.tex,...}."""
 import argparse
 import os
 import sys

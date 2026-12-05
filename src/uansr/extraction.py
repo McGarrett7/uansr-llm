@@ -1,10 +1,10 @@
-"""Proposition extraction (pipeline stage ii): S -> P.
+"""Trích xuất proposition (giai đoạn ii của pipeline): S -> P.
 
-Raw LLM text is mapped to a canonical answer (entity / concept / integer),
-which is then rendered as a symbolic proposition, e.g.
-``located_in(Eiffel Tower, Paris)`` or ``equals(3+2, 5)``.
-Grouping "identical propositions" (Algorithm 1, line 3) = grouping equal
-canonical answers.
+Văn bản thô của LLM được ánh xạ về một câu trả lời chuẩn (thực thể / khái niệm / số nguyên),
+sau đó được biểu diễn thành một proposition ký hiệu, ví dụ
+``located_in(Eiffel Tower, Paris)`` hoặc ``equals(3+2, 5)``.
+Gom nhóm "các proposition giống nhau" (Algorithm 1, dòng 3) = gom nhóm các câu trả lời
+chuẩn bằng nhau.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def strip_accents(s: str) -> str:
 
 
 def normalize(s: str) -> str:
-    """Lower-case, strip accents and punctuation, collapse whitespace."""
+    """Chuyển về chữ thường, bỏ dấu và dấu câu, gộp các khoảng trắng liên tiếp."""
     s = strip_accents(s).lower().replace("&", " and ")
     s = re.sub(r"[^a-z0-9\-\s]", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
@@ -64,7 +64,7 @@ def _is_number_word(tok: str) -> bool:
 
 
 def _words_to_int(words: List[str]) -> Optional[int]:
-    """English number words -> int, e.g. ["one", "hundred", "twenty", "one"] -> 121."""
+    """Số viết bằng chữ tiếng Anh -> int, ví dụ ["one", "hundred", "twenty", "one"] -> 121."""
     total, current, seen = 0, 0, False
     for w in words:
         if w in _NUMBER_WORDS:
@@ -83,13 +83,13 @@ def _words_to_int(words: List[str]) -> Optional[int]:
 
 
 def parse_integer(text: str) -> Optional[int]:
-    """Return the last integer mentioned in ``text`` (digits or number words,
-    including compounds such as "thirty-five" or "one hundred and twenty")."""
+    """Trả về số nguyên cuối cùng xuất hiện trong ``text`` (chữ số hoặc số viết bằng chữ,
+    kể cả dạng ghép như "thirty-five" hay "one hundred and twenty")."""
     m = re.findall(r"(?<![\w-])-?\d+|\d+", text.replace(",", ""))
     if m:
         return int(m[-1])
     toks = normalize(text).replace("-", " ").split()
-    # last maximal run of number words ("and" allowed inside a run)
+    # chuỗi số-bằng-chữ liên tiếp dài nhất ở cuối (cho phép "and" nằm bên trong chuỗi)
     end = len(toks)
     while end > 0 and not _is_number_word(toks[end - 1]):
         end -= 1
@@ -103,7 +103,7 @@ def parse_integer(text: str) -> Optional[int]:
 
 
 class AliasLexicon:
-    """Maps normalised surface forms to canonical answers."""
+    """Ánh xạ các dạng bề mặt (surface form) đã chuẩn hoá về câu trả lời chuẩn."""
 
     def __init__(self) -> None:
         self._map: Dict[str, str] = {}
@@ -119,7 +119,7 @@ class AliasLexicon:
 
     def lookup(self, key: str) -> Optional[str]:
         hit = self._map.get(key)
-        if hit is None:  # plural surface form: "barns" -> "barn", "boxes" -> "box"
+        if hit is None:  # dạng số nhiều: "barns" -> "barn", "boxes" -> "box"
             for suffix in ("es", "s"):
                 if key.endswith(suffix) and len(key) > len(suffix) + 2:
                     hit = self._map.get(key[: -len(suffix)])
@@ -128,10 +128,10 @@ class AliasLexicon:
         return hit
 
     def search(self, text: str) -> Optional[str]:
-        """Find a surface form inside normalised ``text`` as a whole phrase.
+        """Tìm một surface form bên trong ``text`` đã chuẩn hoá, khớp nguyên cụm từ.
 
-        The earliest mention wins ("Paris, not Berlin" -> Paris); among mentions
-        starting at the same position the longest wins ("new york city" over
+        Lần xuất hiện sớm nhất được chọn ("Paris, not Berlin" -> Paris); trong số các
+        lần xuất hiện bắt đầu cùng vị trí, cụm dài nhất được chọn ("new york city" thay vì
         "new york").
         """
         best: Optional[tuple] = None
@@ -153,7 +153,7 @@ class AliasLexicon:
 
 
 class PropositionExtractor:
-    """Text -> canonical answer -> proposition."""
+    """Văn bản -> câu trả lời chuẩn -> proposition."""
 
     def __init__(self, global_lexicon: Optional[AliasLexicon] = None) -> None:
         self.global_lexicon = global_lexicon or AliasLexicon()
@@ -165,11 +165,11 @@ class PropositionExtractor:
         return self._cache[q.qid]
 
     def extract(self, text: str, q: Query) -> Optional[str]:
-        """Return the canonical answer contained in ``text`` (None if unparseable)."""
+        """Trả về câu trả lời chuẩn có trong ``text`` (None nếu không phân tích được)."""
         if text is None:
             return None
         first_line = text.strip().splitlines()[0] if text.strip() else ""
-        if q.question and q.question in first_line:  # drop an echoed question
+        if q.question and q.question in first_line:  # bỏ phần câu hỏi bị lặp lại
             first_line = first_line.replace(q.question, " ").strip()
         if q.task == "arithmetic":
             val = parse_integer(first_line)
@@ -179,7 +179,7 @@ class PropositionExtractor:
             return None
         lex = self._lex(q)
         candidates = [norm, strip_prefixes(norm)]
-        # "Paris, France" -> "Paris"; "Washington, D.C." is matched before splitting
+        # "Paris, France" -> "Paris"; "Washington, D.C." được khớp trước khi tách
         if "," in first_line:
             head = normalize(first_line.split(",")[0])
             candidates += [head, strip_prefixes(head)]
@@ -188,13 +188,13 @@ class PropositionExtractor:
                 hit = lx.lookup(c)
                 if hit is not None:
                     return hit
-        # free-form sentence ("The city of Paris", "Paris is the answer"):
-        # look for a known surface form inside it
+        # câu tự do ("The city of Paris", "Paris is the answer"):
+        # tìm một surface form đã biết bên trong câu
         for lx in (lex, self.global_lexicon):
             hit = lx.search(norm)
             if hit is not None:
                 return hit
-        # open-ended answer not in the lexicon: keep the normalised core phrase
+        # câu trả lời mở không có trong lexicon: giữ lại cụm từ lõi đã chuẩn hoá
         core = strip_prefixes(norm)
         return core or None
 

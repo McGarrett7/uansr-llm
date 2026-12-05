@@ -1,4 +1,4 @@
-"""Statistical summary (Table 4): mean, standard deviation and 95% CI."""
+"""Tóm tắt thống kê (Table 4): trung bình, độ lệch chuẩn và khoảng tin cậy 95% (CI)."""
 from __future__ import annotations
 
 import math
@@ -10,7 +10,7 @@ from scipy import stats as _st
 
 def summarize(values: Sequence[float], level: float = 0.95, method: str = "t",
               ddof: int = 1, n_boot: int = 10000, seed: int = 0) -> Dict[str, Optional[float]]:
-    """``method``: "t" (Student-t), "normal" (z) or "bootstrap" (percentile)."""
+    """``method``: "t" (Student-t), "normal" (z) hoặc "bootstrap" (percentile)."""
     x = np.asarray([v for v in values if v is not None and not math.isnan(v)], dtype=float)
     n = x.size
     if n == 0:

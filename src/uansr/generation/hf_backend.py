@@ -1,22 +1,22 @@
-"""Optional real-LLM backend based on HuggingFace ``transformers``.
+"""Backend LLM thật (tuỳ chọn) dựa trên HuggingFace ``transformers``.
 
-Produces k sampled answers + one greedy answer per query and the token-level
-entropy of every generated answer token (top-K renormalised distribution,
-normalised by ln K -- the same convention as the simulator).
-Requires: ``pip install torch transformers`` (see requirements-llm.txt).
+Sinh k câu trả lời được sample + một câu trả lời greedy cho mỗi query, cùng với
+entropy mức token của từng token trong câu trả lời được sinh (phân phối top-K
+được chuẩn hoá lại, chia cho ln K -- cùng quy ước với simulator).
+Yêu cầu: ``pip install torch transformers`` (xem requirements-llm.txt).
 
-Details that matter for the uncertainty signals:
-  * RNG: seeded per (seed, qid), so query results do not depend on run order
-    and different queries do not share one random stream.
-  * Entropy/log-prob are computed from the model's *raw* logits
-    (``output_logits``), not from the temperature/top-p processed scores, so
-    H measures the model's own distribution rather than the sampler's.
-  * Only tokens of the answer span count: leading tokens of a formula such as
-    "The answer is" and trailing punctuation-only tokens are dropped
+Các chi tiết quan trọng đối với tín hiệu uncertainty:
+  * RNG: seed theo (seed, qid), nên kết quả của query không phụ thuộc thứ tự chạy
+    và các query khác nhau không dùng chung một luồng ngẫu nhiên.
+  * Entropy/log-prob được tính từ logits *thô* của model
+    (``output_logits``), không phải từ score đã qua xử lý temperature/top-p, nên
+    H đo phân phối của chính model chứ không phải của sampler.
+  * Chỉ tính các token thuộc answer span: các token mở đầu của câu khuôn mẫu như
+    "The answer is" và các token cuối chỉ chứa dấu câu bị loại bỏ
     (``answer_span``).
-  * Sampling uses exactly the configured temperature/top_p; ``top_k`` and
-    ``repetition_penalty`` are set explicitly so that defaults shipped in a
-    model's ``generation_config`` do not silently change the sampler.
+  * Sampling dùng đúng temperature/top_p đã cấu hình; ``top_k`` và
+    ``repetition_penalty`` được đặt tường minh để các giá trị mặc định đi kèm
+    ``generation_config`` của model không âm thầm thay đổi sampler.
 """
 from __future__ import annotations
 
@@ -36,17 +36,17 @@ PROMPTS = {
 
 
 def query_seed(seed: int, qid: str) -> int:
-    """Deterministic per-query seed (independent of run order)."""
+    """Seed tất định cho từng query (không phụ thuộc thứ tự chạy)."""
     return (seed * 1_000_003 + (zlib.crc32(qid.encode("utf-8")) & 0xFFFFFFFF)) % (2 ** 63)
 
 
 def answer_span(token_texts: Sequence[str]) -> Tuple[int, int]:
-    """[start, end) indices of the tokens that make up the answer.
+    """Chỉ số [start, end) của các token tạo thành câu trả lời.
 
-    start = first token at which the text so far, after removing answer
-    formulas ("the answer is", "it is in", articles, ...), is a non-empty
-    prefix of the final answer core. end excludes trailing tokens that are
-    only punctuation/whitespace. Falls back to the full range.
+    start = token đầu tiên mà tại đó phần văn bản tính đến token này, sau khi bỏ các
+    câu khuôn mẫu ("the answer is", "it is in", mạo từ, ...), là một prefix khác rỗng
+    của phần lõi câu trả lời cuối cùng. end loại trừ các token cuối chỉ gồm
+    dấu câu/khoảng trắng. Nếu không xác định được thì dùng toàn bộ khoảng.
     """
     n = len(token_texts)
     full_core = strip_prefixes(normalize("".join(token_texts)))
@@ -71,7 +71,7 @@ class HFBackend(LLMBackend):
                  max_new_tokens: int = 12, top_k_vocab: int = 20, seed: int = 42,
                  device: Optional[str] = None, use_chat_template: bool = True,
                  top_k: int = 0, repetition_penalty: float = 1.0) -> None:
-        import torch  # lazy imports
+        import torch  # import trễ (lazy)
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.torch = torch
@@ -94,7 +94,7 @@ class HFBackend(LLMBackend):
         return text
 
     def _token_stats(self, steps, seq_ids, prompt_len: int, row: int):
-        """Per generated token of the first line: (text, normalised top-K entropy, log p)."""
+        """Với mỗi token được sinh ở dòng đầu tiên: (text, top-K entropy đã chuẩn hoá, log p)."""
         torch = self.torch
         stop_ids = {self.tok.eos_token_id, self.tok.pad_token_id}
         texts: List[str] = []
@@ -112,7 +112,7 @@ class HFBackend(LLMBackend):
                 head = piece.split("\n")[0]
                 if not head.strip():
                     break
-                piece = head  # keep the part of the token before the line break
+                piece = head  # giữ phần của token nằm trước dấu xuống dòng
             probs_full = torch.softmax(step_logits[row].float(), dim=-1)
             top = torch.topk(probs_full, self.top_k_vocab).values
             top = top / top.sum()
@@ -139,7 +139,7 @@ class HFBackend(LLMBackend):
             kwargs.update(do_sample=False, temperature=None, top_p=None, top_k=None)
         with torch.no_grad():
             out = self.model.generate(**enc, **kwargs)
-        steps = getattr(out, "logits", None) or out.scores  # raw logits when available
+        steps = getattr(out, "logits", None) or out.scores  # dùng logits thô nếu có
         plen = enc["input_ids"].shape[1]
         samples = []
         for r in range(k):

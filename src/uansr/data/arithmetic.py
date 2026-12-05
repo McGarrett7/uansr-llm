@@ -1,10 +1,10 @@
-"""Arithmetic (deterministic reasoning) dataset (Table 1: 100 queries, finite
-numeric output space, uncertainty type = conflict).
+"""Dataset số học (suy luận tất định) (Table 1: 100 query, không gian đầu ra
+số hữu hạn, loại bất định = conflict).
 
-Queries are generated deterministically from a fixed seed. The first query is
-the paper's running example "3+2=?" with conflicting answer "6".
-Distractors model typical LLM arithmetic conflicts: off-by-one errors,
-operator confusion and carry/borrow slips.
+Các query được sinh tất định từ một seed cố định. Query đầu tiên là
+ví dụ xuyên suốt của bài báo "3+2=?" với đáp án mâu thuẫn "6".
+Các distractor mô phỏng những mâu thuẫn số học điển hình của LLM: lệch một đơn vị,
+nhầm toán tử và sai sót khi nhớ/mượn.
 """
 from __future__ import annotations
 
@@ -24,18 +24,18 @@ def _distractors(a: int, op: str, b: int, gold: int, rng: random.Random) -> List
     for c in cands:
         if c != gold and c >= 0 and c not in out:
             out.append(c)
-    # keep "gold+1" as the primary conflicting answer (e.g. 3+2 -> 6), shuffle the rest
+    # giữ "gold+1" làm đáp án mâu thuẫn chính (vd. 3+2 -> 6), xáo trộn phần còn lại
     head, tail = out[:1], out[1:]
     rng.shuffle(tail)
     return [str(x) for x in head + tail[:3]]
 
 
 def generate_arithmetic(n: int = 100, seed: int = 2024) -> List[Tuple[str, str, List[str], dict]]:
-    """Return ``n`` items (question, gold, distractors, meta)."""
+    """Trả về ``n`` mục (question, gold, distractors, meta)."""
     rng = random.Random(seed)
     items: List[Tuple[str, str, List[str], dict]] = []
     seen = set()
-    # paper example first
+    # ví dụ của bài báo đứng đầu
     first = (3, "+", 2)
     plan = [first]
     n_add, n_sub = int(round(n * 0.4)), int(round(n * 0.3))

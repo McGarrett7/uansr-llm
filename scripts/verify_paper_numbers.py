@@ -1,8 +1,8 @@
-"""Check which numbers reported in the paper follow from its stated formulas.
+"""Kiểm tra những con số nào được báo cáo trong bài báo suy ra được từ các công thức đã nêu.
 
-1. Table 4 aggregates recomputed from the (u, w) values printed in Table 2.
-2. u recomputed from Algorithm 1 (u = alpha*H + beta*D, D = 1 - f, alpha = beta = 0.5)
-   for the sample compositions printed in Table 2, under both entropy readings.
+1. Các giá trị tổng hợp của Table 4 được tính lại từ các giá trị (u, w) in trong Table 2.
+2. u được tính lại từ Algorithm 1 (u = alpha*H + beta*D, D = 1 - f, alpha = beta = 0.5)
+   cho các thành phần sample in trong Table 2, theo cả hai cách hiểu entropy.
 """
 import math
 
@@ -13,7 +13,7 @@ from uansr.metrics import expected_calibration_error
 from uansr.stats import summarize
 from uansr.uncertainty import sample_entropy, uncertainty_score
 
-PAPER_T2 = {  # task: (pattern, reported u, reported w, reported calibration)
+PAPER_T2 = {  # task: (pattern, u được báo cáo, w được báo cáo, calibration được báo cáo)
     "Factual": ([4, 1], 0.05, 0.95, 0.95),
     "Commonsense": ([4, 1], 0.05, 0.95, 0.95),
     "Arithmetic": ([3, 2], 0.128, 0.872, 0.872),

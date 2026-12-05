@@ -1,4 +1,4 @@
-"""Build the three 100-query datasets of Table 1 into data/*.jsonl."""
+"""Xây dựng ba dataset 100 query của Table 1 vào data/*.jsonl."""
 import argparse
 import os
 

@@ -1,4 +1,4 @@
-"""Unit tests (stdlib unittest; also runnable with pytest)."""
+"""Unit test (unittest của stdlib; cũng chạy được bằng pytest)."""
 import math
 import os
 import sys
@@ -42,7 +42,7 @@ class TestUncertainty(unittest.TestCase):
 
     def test_uncertainty_formula(self):
         self.assertAlmostEqual(uncertainty_score(0.4, 0.2, 0.5, 0.5), 0.3)
-        self.assertEqual(uncertainty_score(2.0, 2.0), 1.0)  # clipped
+        self.assertEqual(uncertainty_score(2.0, 2.0), 1.0)  # bị cắt (clip)
         with self.assertRaises(ValueError):
             uncertainty_score(0.1, 0.1, -1, 0.5)
 
@@ -92,7 +92,7 @@ class TestExtraction(unittest.TestCase):
         q = Query(qid="t-3", task="factual", question="?", gold="New York City",
                   distractors=["Boston"], aliases={"New York City": ["New York", "NYC"]})
         self.assertEqual(ex.extract("It is located in New York City, USA", q), "New York City")
-        self.assertEqual(ex.extract("Somewhere unknown", q), "somewhere unknown")  # open-ended kept
+        self.assertEqual(ex.extract("Somewhere unknown", q), "somewhere unknown")  # câu trả lời mở được giữ nguyên
 
     def test_plural_surface_forms(self):
         ex = PropositionExtractor()
@@ -101,7 +101,7 @@ class TestExtraction(unittest.TestCase):
         for t in ["In barns", "barns", "Barn.", "They sleep in barns at night"]:
             self.assertEqual(ex.extract(t, q), "barn", t)
         self.assertEqual(ex.extract("garages", q), "garage")
-        self.assertEqual(ex.extract("Runway", q), "runway")  # unrelated answer is not mapped
+        self.assertEqual(ex.extract("Runway", q), "runway")  # câu trả lời không liên quan không được ánh xạ
 
 
 class TestAlgorithm(unittest.TestCase):
@@ -133,11 +133,11 @@ class TestAlgorithm(unittest.TestCase):
         self.assertAlmostEqual(res.selected.uncertainty, 0.25)
 
     def test_token_entropy_not_length_biased(self):
-        # same decision-token entropy; the 3-token answer must not look more certain
+        # cùng entropy của decision-token; câu trả lời 3 token không được trông chắc chắn hơn
         short = token_entropy([[0.6]])
         long_ = token_entropy([[0.6, 0.01, 0.01]])
         self.assertAlmostEqual(short, long_)
-        self.assertLess(token_entropy([[0.6, 0.01, 0.01]], agg="mean"), short)  # the old bias
+        self.assertLess(token_entropy([[0.6, 0.01, 0.01]], agg="mean"), short)  # độ lệch (bias) cũ
         with self.assertRaises(ValueError):
             UANSRConfig(token_entropy_agg="median")
 
@@ -198,18 +198,18 @@ class TestMetrics(unittest.TestCase):
 
     def test_similarity(self):
         self.assertEqual(default_similarity("5", "5"), 1.0)
-        self.assertEqual(default_similarity("5", "6"), 0.0)  # no partial credit for numbers
+        self.assertEqual(default_similarity("5", "6"), 0.0)  # không tính điểm một phần cho số
         self.assertAlmostEqual(similarity_with_numeric_closeness("5", "6"), 1 - 1 / 6)
         self.assertLess(default_similarity("refrigerator", "cabinet"), 0.3)
 
     def test_semantic_does_not_leak_gold_on_ties(self):
-        # 5 different answers, gold (35) in the middle of symmetric distractors:
-        # with no majority, s_j must not single out the gold answer
+        # 5 câu trả lời khác nhau, gold (35) nằm giữa các distractor đối xứng:
+        # khi không có đa số, s_j không được làm nổi bật riêng câu trả lời gold
         q = Query(qid="t-4", task="arithmetic", question="47-12=?", gold="35",
                   distractors=["36", "34", "45", "25"], relation="equals", subject="47-12")
         res = UANSR(UANSRConfig()).run(q, [S("36"), S("34"), S("35"), S("45"), S("25")])
         self.assertEqual(len({round(c.score, 12) for c in res.candidates}), 1)
-        self.assertEqual(res.answer, "36")  # tie -> first occurrence, as self-consistency
+        self.assertEqual(res.answer, "36")  # hòa -> lấy lần xuất hiện đầu tiên, giống self-consistency
 
     def test_overall_summary_handles_missing_ece(self):
         cfg = merge_config({"tasks": ["factual", "arithmetic"]})
@@ -278,15 +278,15 @@ class TestSimulator(unittest.TestCase):
             argmax.append(int(pi.argmax()) == 0)
             self.assertEqual(oracle.greedy(q).text, ([q.gold] + q.distractors)[int(pi.argmax())])
             sampled.append(ex.is_correct(q, ex.extract(stoch.greedy(q).text, q)))
-        # the non-oracle single output makes mistakes the oracle does not
+        # output đơn lẻ không phải oracle mắc lỗi mà oracle không mắc
         self.assertLess(sum(sampled), sum(argmax))
-        self.assertEqual(stoch.greedy(qs[3]).text, stoch.greedy(qs[3]).text)  # deterministic
+        self.assertEqual(stoch.greedy(qs[3]).text, stoch.greedy(qs[3]).text)  # tất định
         with self.assertRaises(ValueError):
             make_simulator(1, "stochastic", greedy_mode="nope")
 
 
 class TestAPIBackend(unittest.TestCase):
-    """OpenAI-compatible backend with the HTTP call mocked (no network, no key leak)."""
+    """Backend tương thích OpenAI với lời gọi HTTP được mock (không dùng mạng, không lộ key)."""
 
     def _backend(self, cache_dir):
         os.environ["UANSR_TEST_KEY"] = "dummy"
@@ -312,7 +312,7 @@ class TestAPIBackend(unittest.TestCase):
             n = len(calls)
             b.sample(PARIS, 5)
             b.greedy(PARIS)
-            self.assertEqual(len(calls), n)  # served from cache
+            self.assertEqual(len(calls), n)  # lấy từ cache
             self.assertEqual(g.token_entropies, [])
 
     def test_prefetch_fills_cache_with_same_requests(self):
@@ -328,7 +328,7 @@ class TestAPIBackend(unittest.TestCase):
             b.prefetch(qs, 5, workers=8)
             self.assertEqual(len(calls), 12)
             seq = [[s.text for s in b.sample(q, 5)] + [b.greedy(q).text] for q in qs]
-            self.assertEqual(len(calls), 12)  # the loop is served entirely from cache
+            self.assertEqual(len(calls), 12)  # vòng lặp được lấy hoàn toàn từ cache
             b2 = self._backend(None)
             b2._post = fake_post
             self.assertEqual(seq, [[s.text for s in b2.sample(q, 5)] + [b2.greedy(q).text] for q in qs])
@@ -366,7 +366,7 @@ class TestAPIBackend(unittest.TestCase):
                 mock.patch("sys.stderr", io.StringIO()):
             self.assertEqual(b.greedy(PARIS).text, "Paris")
         self.assertEqual(spy.call_count, 2)
-        self.assertEqual(b._rate_wait, 0.0)  # reset after success
+        self.assertEqual(b._rate_wait, 0.0)  # đặt lại sau khi thành công
 
     def test_truncated_cache_file_is_refetched(self):
         with tempfile.TemporaryDirectory() as d:
@@ -376,7 +376,7 @@ class TestAPIBackend(unittest.TestCase):
             for root, _, files in os.walk(d):
                 for f in files:
                     with open(os.path.join(root, f), "w") as fh:
-                        fh.write('{"choi')  # simulate a kill mid-write
+                        fh.write('{"choi')  # mô phỏng tiến trình bị kill giữa lúc ghi
             self.assertEqual(b.greedy(PARIS).text, "Paris")
 
     def test_missing_key(self):
@@ -396,14 +396,14 @@ class TestAPIBackend(unittest.TestCase):
 
 
 class TestHFHelpers(unittest.TestCase):
-    """Pure helpers of the HF backend (no torch / model needed)."""
+    """Các hàm helper thuần của HF backend (không cần torch / model)."""
 
     def test_answer_span(self):
         self.assertEqual(answer_span(["The", " answer", " is", " Paris", "."]), (3, 4))
         self.assertEqual(answer_span(["Par", "is"]), (0, 2))
         self.assertEqual(answer_span(["It", " is", " in", " New", " York", " City", "."]), (3, 6))
         self.assertEqual(answer_span(["The", " ans", "wer", " is", " 3", "5"]), (4, 6))
-        self.assertEqual(answer_span(["."]), (0, 1))  # nothing recognisable: full range
+        self.assertEqual(answer_span(["."]), (0, 1))  # không nhận diện được gì: lấy toàn bộ khoảng
         self.assertEqual(answer_span([]), (0, 0))
 
     def test_query_seed(self):

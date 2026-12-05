@@ -1,32 +1,32 @@
-"""Seeded LLM simulator (Section 5.2: "GPU: optional (not required for
+"""Simulator LLM có seed (Section 5.2: "GPU: optional (not required for
 lightweight simulation)"; "we fix the random seed during sample simulation").
 
-Generative model per query x (deterministic given (seed, qid)):
-  * a latent answer distribution pi over {gold} U distractors
-      - scenario "stochastic": pi_gold ~ Beta(a, b) (task profile), the rest
-        is split over distractors ~ Dirichlet(conc) (first distractor is the
-        primary confusable alternative);
-      - scenario "pattern": the k samples follow a fixed count pattern such
-        as [4, 1] (4 x gold, 1 x first distractor) -- this reproduces the
-        sample compositions reported in Table 2 of the paper;
-  * temperature T: sampling distribution pi_T ~ pi^(1/T);
-  * k samples ~ Categorical(pi_T);
-  * single "greedy" output (Standard LLM baseline), ``greedy_mode``:
-      - "sample" (default for "stochastic"): one draw from pi^(1/T_g) with a
-        low T_g (``greedy_temperature``, default 0.3) on its own RNG stream.
-        A single deterministic decode inherits the model's per-query errors;
-        it does not get to read the latent distribution.
-      - "oracle": argmax pi. NOT a fair baseline: the k samples only see pi
-        through k noisy draws while this output reads pi directly, so
-        majority voting / UANSR can never beat it in expectation.
-      - "gold" (default for "pattern"): always the gold answer, as in the
-        paper's Table 3 setting (every method is then correct by construction);
-  * token-level entropies of the answer span: the decision token carries the
-    top-K distribution (pi_T over candidates + leak epsilon over the other
-    K - |C| vocabulary slots), the remaining answer tokens are near
-    deterministic; each entropy is normalised by ln(K);
-  * surface realisation with templates/aliases/number words to exercise
-    proposition extraction.
+Mô hình sinh cho mỗi query x (tất định khi biết (seed, qid)):
+  * một phân phối câu trả lời ẩn pi trên {gold} U distractors
+      - scenario "stochastic": pi_gold ~ Beta(a, b) (theo task profile), phần còn lại
+        được chia cho các distractor ~ Dirichlet(conc) (distractor đầu tiên là
+        phương án dễ nhầm lẫn chính);
+      - scenario "pattern": k sample tuân theo một mẫu số lượng cố định, ví dụ
+        [4, 1] (4 x gold, 1 x distractor đầu tiên) -- tái hiện đúng thành phần
+        sample được báo cáo trong Table 2 của bài báo;
+  * temperature T: phân phối sampling pi_T ~ pi^(1/T);
+  * k sample ~ Categorical(pi_T);
+  * một output "greedy" duy nhất (baseline Standard LLM), ``greedy_mode``:
+      - "sample" (mặc định cho "stochastic"): một lần rút từ pi^(1/T_g) với
+        T_g thấp (``greedy_temperature``, mặc định 0.3) trên luồng RNG riêng.
+        Một lần decode tất định duy nhất thừa hưởng lỗi theo từng query của model;
+        nó không được đọc trực tiếp phân phối ẩn.
+      - "oracle": argmax pi. KHÔNG phải baseline công bằng: k sample chỉ thấy pi
+        qua k lần rút có nhiễu, trong khi output này đọc trực tiếp pi, nên
+        majority voting / UANSR không bao giờ vượt được nó về kỳ vọng.
+      - "gold" (mặc định cho "pattern"): luôn trả về câu trả lời gold, như trong
+        thiết lập Table 3 của bài báo (khi đó mọi phương pháp đều đúng theo cách xây dựng);
+  * entropy mức token của answer span: decision token mang phân phối top-K
+    (pi_T trên các candidate + leak epsilon trên K - |C| vị trí vocabulary
+    còn lại), các token còn lại của câu trả lời gần như tất định; mỗi entropy
+    được chuẩn hoá bằng ln(K);
+  * sinh dạng bề mặt bằng template/alias/số viết bằng chữ để kiểm tra
+    bước trích xuất proposition.
 """
 from __future__ import annotations
 
@@ -56,9 +56,9 @@ _TEMPLATES = {
 class TaskProfile:
     beta_a: float = 8.0          # pi_gold ~ Beta(beta_a, beta_b)
     beta_b: float = 2.0
-    primary_conc: float = 3.0    # Dirichlet concentration of the first distractor
+    primary_conc: float = 3.0    # tham số concentration Dirichlet của distractor đầu tiên
     other_conc: float = 1.0
-    pattern: Optional[List[int]] = None   # e.g. [4, 1]; used in "pattern" scenario
+    pattern: Optional[List[int]] = None   # ví dụ [4, 1]; dùng trong scenario "pattern"
 
 
 DEFAULT_PROFILES: Dict[str, TaskProfile] = {
@@ -77,12 +77,12 @@ class SimulatorConfig:
     seed: int = 42
     scenario: str = "pattern"          # "pattern" | "stochastic"
     temperature: float = 1.0
-    top_k_vocab: int = 20               # K used for token entropy normalisation
-    leak: float = 0.02                  # mass on non-candidate tokens at decision token
+    top_k_vocab: int = 20               # K dùng để chuẩn hoá token entropy
+    leak: float = 0.02                  # khối xác suất trên các token không phải candidate tại decision token
     surface_variation: bool = True
     profiles: Dict[str, TaskProfile] = field(default_factory=lambda: dict(DEFAULT_PROFILES))
-    greedy_mode: Optional[str] = None   # "sample" | "oracle" | "gold"; None = scenario default
-    greedy_temperature: float = 0.3     # T_g for greedy_mode = "sample"
+    greedy_mode: Optional[str] = None   # "sample" | "oracle" | "gold"; None = mặc định theo scenario
+    greedy_temperature: float = 0.3     # T_g khi greedy_mode = "sample"
 
 
 GREEDY_MODES = ("sample", "oracle", "gold")
@@ -100,14 +100,14 @@ class SimulatedLLM(LLMBackend):
         if self.cfg.greedy_mode not in GREEDY_MODES:
             raise ValueError(f"greedy_mode must be one of {GREEDY_MODES}")
         self._dist_cache: Dict[str, Tuple[List[str], np.ndarray]] = {}
-        self._k = 5  # last k used by sample(); greedy() uses the same latent distribution
+        self._k = 5  # k dùng gần nhất trong sample(); greedy() dùng cùng phân phối ẩn
 
     # ------------------------------------------------------------------ utils
     def _rng(self, qid: str, stream: int) -> np.random.Generator:
         return np.random.default_rng([self.cfg.seed, stable_hash(qid), stream])
 
     def answer_distribution(self, q: Query, k: int = 5) -> Tuple[List[str], np.ndarray]:
-        """Latent distribution pi over candidate answers (gold first)."""
+        """Phân phối ẩn pi trên các candidate answer (gold đứng đầu)."""
         key = f"{q.qid}|{k}"
         if key in self._dist_cache:
             return self._dist_cache[key]
@@ -154,7 +154,7 @@ class SimulatedLLM(LLMBackend):
     def _token_entropies(self, answer: str, pi_t: np.ndarray, rng: np.random.Generator) -> List[float]:
         n_tok = max(1, len(answer.split()))
         first = self._decision_token_entropy(pi_t, rng)
-        rest = list(rng.beta(1.0, 40.0, size=n_tok - 1))  # near-deterministic continuation
+        rest = list(rng.beta(1.0, 40.0, size=n_tok - 1))  # phần tiếp theo gần như tất định
         return [first] + [float(x) for x in rest]
 
     def _surface(self, q: Query, answer: str, rng: np.random.Generator) -> str:
@@ -198,7 +198,7 @@ class SimulatedLLM(LLMBackend):
         rng = self._rng(query.qid, 2)
         mode = self.cfg.greedy_mode
         if mode == "gold":
-            i, pi_g = 0, pi  # paper setting: the single-output baseline returns the true answer
+            i, pi_g = 0, pi  # thiết lập của bài báo: baseline một output trả về câu trả lời đúng
         elif mode == "oracle":
             i, pi_g = int(np.argmax(pi)), pi
         else:  # "sample"

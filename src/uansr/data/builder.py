@@ -1,4 +1,4 @@
-"""Build / load the three controlled evaluation datasets (Section 5.1, Table 1)."""
+"""Xây dựng / nạp ba dataset đánh giá có kiểm soát (Section 5.1, Table 1)."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,7 @@ from .factual import CAPITALS, DISTRACTOR_ALIASES, LANDMARKS, NO_ARTICLE, WITH_A
 
 TASKS = ("factual", "commonsense", "arithmetic")
 
-# Table 1 metadata
+# Metadata của Table 1
 DATASET_INFO = {
     "factual": {"name": "Factual", "task_type": "Knowledge Verification",
                 "output_space": "Finite (Entities)", "uncertainty_type": "Hallucination"},
@@ -36,7 +36,7 @@ def build_factual(seed: int = 2024) -> List[Query]:
     for relation, template, rows, pool in groups:
         for subj, gold, gold_alias, hard in rows:
             distractors = [d for d in hard if d != gold]
-            # add one random in-domain hallucination (another entity of the same type)
+            # thêm một hallucination ngẫu nhiên cùng miền (một thực thể khác cùng loại)
             extra = [p for p in pool if p != gold and p not in distractors]
             distractors.append(rng.choice(extra))
             aliases = {gold: list(gold_alias)}
@@ -117,7 +117,7 @@ def load_dataset(path: str) -> List[Query]:
 
 
 def load_or_build(data_dir: str, tasks=TASKS, seed: int = 2024) -> Dict[str, List[Query]]:
-    """Load ``<data_dir>/<task>.jsonl``; build and save them if missing."""
+    """Nạp ``<data_dir>/<task>.jsonl``; xây dựng và lưu chúng nếu chưa có."""
     missing = [t for t in tasks if not os.path.exists(os.path.join(data_dir, f"{t}.jsonl"))]
     if missing:
         save_datasets(build_all(seed), data_dir)

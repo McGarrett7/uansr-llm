@@ -1,4 +1,4 @@
-"""LLM backend interface (pipeline stage i: sample generation)."""
+"""Interface của LLM backend (giai đoạn i của pipeline: sinh sample)."""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -12,8 +12,8 @@ class LLMBackend(ABC):
 
     @abstractmethod
     def sample(self, query: Query, k: int) -> List[Sample]:
-        """k independent stochastic outputs {M(x)^(1..k)}."""
+        """k output ngẫu nhiên độc lập {M(x)^(1..k)}."""
 
     @abstractmethod
     def greedy(self, query: Query) -> Sample:
-        """Single deterministic output (Standard LLM baseline)."""
+        """Một output tất định duy nhất (baseline Standard LLM)."""

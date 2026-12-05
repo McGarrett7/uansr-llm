@@ -1,10 +1,10 @@
-"""Commonsense (everyday reasoning) dataset (Table 1: 100 queries, open-ended
-output space, uncertainty type = ambiguity).
+"""Dataset thường thức (suy luận đời thường) (Table 1: 100 query, không gian
+đầu ra mở, loại bất định = ambiguity).
 
-Each entry: (question, gold, gold_aliases, plausible_alternatives).
-Alternatives are *plausible but less appropriate* answers, which models the
-semantic ambiguity described in the paper. The first entry reproduces the
-paper's running example ("Where do you store milk?" -> refrigerator vs cabinet).
+Mỗi mục: (question, gold, gold_aliases, plausible_alternatives).
+Các alternative là những đáp án *hợp lý nhưng kém phù hợp hơn*, mô phỏng
+sự mơ hồ ngữ nghĩa được mô tả trong bài báo. Mục đầu tiên tái hiện
+ví dụ xuyên suốt của bài báo ("Where do you store milk?" -> refrigerator vs cabinet).
 """
 from __future__ import annotations
 

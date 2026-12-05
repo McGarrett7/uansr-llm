@@ -1,4 +1,4 @@
-"""Markdown + LaTeX tables mirroring Tables 1-4 of the paper (+ ablations)."""
+"""Bảng Markdown + LaTeX tương ứng với Tables 1-4 của bài báo (+ ablation)."""
 from __future__ import annotations
 
 import os
@@ -48,14 +48,14 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
     M = res["metrics"]
     tables: Dict[str, Dict[str, Any]] = {}
 
-    # Table 1 -- datasets
+    # Table 1 -- các dataset
     rows = [[DATASET_INFO[t]["name"], DATASET_INFO[t]["task_type"], len(data[t]),
              DATASET_INFO[t]["output_space"], DATASET_INFO[t]["uncertainty_type"]] for t in cfg["tasks"]]
     tables["table1_datasets"] = {"caption": "Dataset Description", "label": "tab:dataset",
                                  "headers": ["Dataset", "Task Type", "#Queries", "Output Space",
                                              "Uncertainty Type"], "rows": rows}
 
-    # Table 2 -- representative query per task (first query) for the main method
+    # Table 2 -- query đại diện cho mỗi task (query đầu tiên) của phương pháp chính
     rows = []
     by_task = {}
     for r in res["records"]:
@@ -71,7 +71,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
         "label": "tab:results", "headers": ["Task", "Samples", "Final Output", "u", "w", "Accuracy",
                                             "Calibration"], "rows": rows}
 
-    # Table 2b -- dataset-level results of the main method
+    # Table 2b -- kết quả mức dataset của phương pháp chính
     rows = [[DATASET_INFO[t]["name"], M[main][t]["n"], _f(M[main][t]["accuracy"]),
              _f(M[main][t]["mean_u"]), _f(M[main][t]["mean_w"]), _f(M[main][t]["calibration"]),
              _f(M[main][t]["ece"])] for t in cfg["tasks"]]
@@ -80,7 +80,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
         "headers": ["Task", "#Queries", "Accuracy", "mean u", "mean w", "Calibration", "ECE"],
         "rows": rows}
 
-    # Table 3 -- comparison with baselines (paper format)
+    # Table 3 -- so sánh với các baseline (định dạng như bài báo)
     rows = []
     for m in cfg["methods"]:
         name = m["name"]
@@ -97,7 +97,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
                                   "headers": ["Method", "Accuracy", "Reliability", "Consistency",
                                               "Calibration"], "rows": rows}
 
-    # Table 3b -- extended numeric comparison (confidence proxies made explicit)
+    # Table 3b -- so sánh số liệu mở rộng (nêu rõ các proxy cho confidence)
     rows = []
     for m in cfg["methods"] + cfg.get("ablations", []):
         name = m["name"]
@@ -111,7 +111,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
         "headers": ["Method", "Confidence", "Accuracy", "Reliability", "Consistency", "Calibration",
                     "ECE", "Brier", "Sample agreement"], "rows": rows}
 
-    # Table 4 -- overall performance with CI
+    # Table 4 -- hiệu năng tổng thể kèm khoảng tin cậy (CI)
     s = res["summary"]
     ut, uq = s["unit_task"], s["unit_query"]
     ci = lambda d: "--" if d["ci_low"] is None else f"[{d['ci_low']:.3f}, {d['ci_high']:.3f}]"
@@ -129,7 +129,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
                                 "label": "tab:overall",
                                 "headers": ["Metric", "Mean", "Std", "95% CI"], "rows": rows}
 
-    # Per-task breakdown for every method
+    # Chi tiết theo từng task cho mọi phương pháp
     rows = []
     for m in cfg["methods"] + cfg.get("ablations", []):
         for t in cfg["tasks"]:

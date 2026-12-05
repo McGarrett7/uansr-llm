@@ -4,7 +4,7 @@ from .simulator import (DEFAULT_PROFILES, SimulatedLLM, SimulatorConfig,  # noqa
 
 
 def build_backend(cfg: dict, seed: int) -> LLMBackend:
-    """Factory from the ``backend`` section of an experiment config."""
+    """Factory tạo backend từ mục ``backend`` trong config thực nghiệm."""
     kind = cfg.get("type", "simulator")
     if kind == "simulator":
         return make_simulator(seed=seed, scenario=cfg.get("scenario", "pattern"),

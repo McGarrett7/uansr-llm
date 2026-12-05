@@ -1,15 +1,15 @@
-"""Factual knowledge-verification dataset (Table 1: 100 queries, finite entity
-output space, uncertainty type = hallucination).
+"""Dataset kiểm chứng kiến thức sự kiện (Table 1: 100 query, không gian đầu ra
+thực thể hữu hạn, loại bất định = hallucination).
 
-Each entry: (subject, gold, gold_aliases, hard_distractors).
-Hard distractors are plausible hallucinations (e.g. the largest city instead
-of the capital, or a city in a neighbouring country).
-The first landmark entry reproduces the paper's running example
-("The Eiffel Tower is in Paris", hallucinated alternative "Berlin").
+Mỗi mục: (subject, gold, gold_aliases, hard_distractors).
+Hard distractor là các hallucination hợp lý (vd. thành phố lớn nhất thay vì
+thủ đô, hoặc một thành phố ở nước láng giềng).
+Mục địa danh đầu tiên tái hiện ví dụ xuyên suốt của bài báo
+("The Eiffel Tower is in Paris", alternative bị hallucinate là "Berlin").
 """
 from __future__ import annotations
 
-# relation: located_in(<landmark>, <city>)   -- 40 queries
+# quan hệ: located_in(<landmark>, <city>)   -- 40 query
 LANDMARKS = [
     ("Eiffel Tower", "Paris", [], ["Berlin", "London", "Rome"]),
     ("Colosseum", "Rome", [], ["Athens", "Milan"]),
@@ -53,12 +53,12 @@ LANDMARKS = [
     ("Florence Cathedral", "Florence", ["Firenze"], ["Milan", "Pisa"]),
 ]
 
-# Landmark names that take no definite article ("In which city is Big Ben located?").
+# Tên địa danh không dùng mạo từ xác định ("In which city is Big Ben located?").
 NO_ARTICLE = {"Big Ben", "Hagia Sophia", "Wat Arun", "Marina Bay Sands"}
-# Country names that do take one ("What is the capital city of the United States?").
+# Tên quốc gia có dùng mạo từ xác định ("What is the capital city of the United States?").
 WITH_ARTICLE = {"United Kingdom", "United States", "Czech Republic", "Philippines"}
 
-# relation: capital_of(<country>, <city>)   -- 60 queries
+# quan hệ: capital_of(<country>, <city>)   -- 60 query
 CAPITALS = [
     ("France", "Paris", [], ["Lyon", "Marseille"]),
     ("Germany", "Berlin", [], ["Munich", "Bonn"]),
@@ -122,7 +122,7 @@ CAPITALS = [
     ("Kazakhstan", "Astana", [], ["Almaty"]),
 ]
 
-# Extra aliases for distractor entities (so that surface variants are grouped).
+# Alias bổ sung cho các thực thể distractor (để các biến thể bề mặt được gom nhóm).
 DISTRACTOR_ALIASES = {
     "New York City": ["New York", "NYC"],
     "Washington, D.C.": ["Washington DC", "Washington D.C."],

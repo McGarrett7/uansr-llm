@@ -1,14 +1,14 @@
-"""Robustness sweep (supports the abstract's claim about tolerating incorrect
-samples): number of incorrect samples out of k = 5 is varied from 0 to 4,
-either concentrated on one hallucinated alternative or spread over several.
+"""Khảo sát độ bền vững (hỗ trợ nhận định trong phần tóm tắt về khả năng chịu
+các sample sai): số sample sai trên k = 5 được thay đổi từ 0 đến 4,
+hoặc tập trung vào một alternative bị hallucinate, hoặc phân tán trên nhiều alternative.
 
-A "spread" pattern with m wrong samples needs m distinct distractors, so only
-queries with at least m distractors are used for it. The number of queries
-actually used is reported overall and per task (a task with no usable query
-is reported as n = 0 and excluded, not counted as 300).
+Mẫu spread với m sample sai cần m distractor khác nhau, nên chỉ những
+query có ít nhất m distractor được dùng cho mẫu này. Số query thực sự
+được dùng được báo cáo tổng thể và theo từng task (task không có query dùng được
+được báo cáo là n = 0 và bị loại, không tính là 300).
 
-The Standard LLM output in 'pattern' mode is the gold answer by construction
-(greedy_mode = "gold"), so its column is a reference line, not a result.
+Đầu ra Standard LLM ở chế độ 'pattern' theo cách xây dựng là đáp án gold
+(greedy_mode = "gold"), nên cột của nó là đường tham chiếu, không phải kết quả.
 """
 import argparse
 import json

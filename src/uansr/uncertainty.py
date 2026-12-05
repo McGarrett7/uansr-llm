@@ -1,21 +1,21 @@
-"""Uncertainty quantification (Section 4.2 and Algorithm 1, lines 5-9).
+"""Định lượng độ bất định (Section 4.2 và Algorithm 1, dòng 5-9).
 
     u(p) = alpha * H(p) + beta * D(p),   w = phi(u) = 1 - u
 
-Two entropy sources are supported because the paper describes both:
-  * ``"sample"`` (Algorithm 1, line 6: "entropy H_j over sample distribution"):
-    Shannon entropy of the empirical distribution of candidates among the k
-    samples, normalised by ln(k) so that H in [0, 1].
+Hỗ trợ hai nguồn entropy vì bài báo mô tả cả hai:
+  * ``"sample"`` (Algorithm 1, dòng 6: "entropy H_j over sample distribution"):
+    Shannon entropy của phân phối thực nghiệm của các candidate trên k
+    sample, chuẩn hóa bằng ln(k) để H thuộc [0, 1].
   * ``"token"`` (Section 4.2: "entropy of the token-level probability
-    distribution associated with p"): normalised token entropy of the
-    answer span aggregated per sample, averaged over the samples that
-    produced candidate c_j.
+    distribution associated with p"): token entropy đã chuẩn hóa của
+    answer span, gộp theo từng sample, rồi lấy trung bình trên các sample
+    sinh ra candidate c_j.
 
-Per-sample aggregation defaults to ``"max"``: the most uncertain token of the
-answer span. ``"mean"`` is length-biased -- after the first (decision) token
-the remaining tokens of a multi-token answer ("New York City") are almost
-deterministic, so averaging lowers H for long answers regardless of how
-uncertain the model actually was.
+Cách gộp theo từng sample mặc định là ``"max"``: token bất định nhất của
+answer span. ``"mean"`` bị thiên lệch theo độ dài -- sau token đầu tiên (token
+quyết định), các token còn lại của câu trả lời nhiều token ("New York City")
+gần như tất định, nên lấy trung bình sẽ làm giảm H với câu trả lời dài bất kể
+mô hình thực sự bất định đến mức nào.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ ENTROPY_SOURCES = ("sample", "token")
 
 
 def normalized_entropy(probs: Sequence[float], n_outcomes: int) -> float:
-    """Shannon entropy (nats) of ``probs`` divided by ln(n_outcomes)."""
+    """Shannon entropy (nats) của ``probs`` chia cho ln(n_outcomes)."""
     p = np.asarray(probs, dtype=float)
     p = p[p > 0]
     if p.size == 0 or n_outcomes <= 1:
@@ -39,10 +39,10 @@ def normalized_entropy(probs: Sequence[float], n_outcomes: int) -> float:
 
 
 def sample_entropy(counts: Sequence[int], k: int) -> float:
-    """Normalised entropy of the empirical sample distribution.
+    """Entropy đã chuẩn hóa của phân phối sample thực nghiệm.
 
-    Unparseable samples are counted as one extra outcome bucket so that the
-    distribution sums to k.
+    Các sample không parse được được tính là một nhóm kết quả bổ sung để
+    tổng phân phối bằng k.
     """
     counts = [c for c in counts if c > 0]
     rest = k - sum(counts)
@@ -56,7 +56,7 @@ TOKEN_AGGS = ("max", "mean", "first")
 
 def token_entropy(per_sample_token_entropies: Iterable[Sequence[float]],
                   agg: str = "max") -> float:
-    """Average (over samples of one candidate) of the aggregated token entropy."""
+    """Trung bình (trên các sample của một candidate) của token entropy đã gộp."""
     if agg not in TOKEN_AGGS:
         raise ValueError(f"agg must be one of {TOKEN_AGGS}")
     vals = []
@@ -69,19 +69,19 @@ def token_entropy(per_sample_token_entropies: Iterable[Sequence[float]],
 
 
 def disagreement(frequency: float) -> float:
-    """D_j = 1 - f_j (Algorithm 1, line 7)."""
+    """D_j = 1 - f_j (Algorithm 1, dòng 7)."""
     return 1.0 - frequency
 
 
 def uncertainty_score(h: float, d: float, alpha: float = 0.5, beta: float = 0.5) -> float:
-    """u = alpha*H + beta*D, clipped to [0, 1] (Eq. in Section 4.2)."""
+    """u = alpha*H + beta*D, cắt về đoạn [0, 1] (phương trình trong Section 4.2)."""
     if alpha < 0 or beta < 0:
         raise ValueError("alpha and beta must be non-negative")
     return float(min(1.0, max(0.0, alpha * h + beta * d)))
 
 
 def phi_linear(u: float) -> float:
-    """Reliability weight phi(u) = 1 - u (monotonically decreasing)."""
+    """Trọng số độ tin cậy phi(u) = 1 - u (đơn điệu giảm)."""
     return 1.0 - u
 
 

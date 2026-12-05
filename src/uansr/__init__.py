@@ -1,4 +1,4 @@
-"""UANSR: Uncertainty-Aware Neuro-Symbolic Reasoning (reference implementation)."""
+"""UANSR: Uncertainty-Aware Neuro-Symbolic Reasoning (bản cài đặt tham chiếu)."""
 
 __version__ = "1.0.0"
 

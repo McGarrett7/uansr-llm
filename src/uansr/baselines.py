@@ -1,11 +1,11 @@
-"""Baselines of Section 5.3.
+"""Các baseline của Section 5.3.
 
-* Standard LLM     -- single (greedy) output, no uncertainty modelling. Its
-                      implicit confidence is 1.0 ("Overconfident" in Table 3).
-* Self-consistency -- majority voting over the same k samples used by UANSR.
-                      Ties are broken by first occurrence in sample order.
-                      Confidence is "Not modelled" in Table 3; the vote share
-                      is stored in ``extra`` for the extended analysis.
+* Standard LLM     -- một output duy nhất (greedy), không mô hình hóa độ bất định.
+                      Confidence ngầm định của nó là 1.0 ("Overconfident" trong Table 3).
+* Self-consistency -- bỏ phiếu đa số trên cùng k sample mà UANSR sử dụng.
+                      Trường hợp hòa được phá bằng lần xuất hiện đầu tiên theo thứ tự sample.
+                      Confidence là "Not modelled" trong Table 3; tỷ lệ phiếu
+                      được lưu trong ``extra`` cho phân tích mở rộng.
 """
 from __future__ import annotations
 
@@ -18,16 +18,16 @@ from .schema import Prediction, Query, Sample
 
 
 def majority_answer(answers: Sequence[Optional[str]]) -> tuple[Optional[str], float]:
-    """Modal parsed answer and its vote share (first occurrence wins ties)."""
+    """Câu trả lời (đã parse) xuất hiện nhiều nhất và tỷ lệ phiếu của nó (khi hòa, lần xuất hiện đầu tiên thắng)."""
     valid = [a for a in answers if a is not None]
     if not valid:
         return None, 0.0
     counts = Counter(valid)
     top = max(counts.values())
-    for a in valid:  # first occurrence among the tied
+    for a in valid:  # lần xuất hiện đầu tiên trong số các câu trả lời hòa
         if counts[a] == top:
             return a, top / len(answers)
-    return None, 0.0  # unreachable
+    return None, 0.0  # không bao giờ tới được
 
 
 def standard_llm(query: Query, greedy: Sample, extractor: PropositionExtractor,

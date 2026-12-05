@@ -1,23 +1,23 @@
-"""Evaluation metrics (Section 5.3).
+"""Các metric đánh giá (Section 5.3).
 
-The paper lists the metrics only informally; the operational definitions
-used here are:
+Bài báo chỉ liệt kê các metric một cách không hình thức; các định nghĩa vận
+hành được dùng ở đây là:
 
-* Accuracy     -- proportion of queries whose final prediction is correct
-                  (abstentions count as incorrect).
-* Reliability  -- "correctness of the selected proposition": precision of the
-                  propositions admitted into K' (correct / answered). It equals
-                  accuracy when the method never abstains.
-* Consistency  -- "agreement among sampled outputs": fraction of queries whose
-                  final output agrees with the consensus (modal proposition)
-                  of the k samples. Undefined ("--") for the single-output
-                  Standard LLM. The raw inter-sample agreement (mean max
-                  frequency) is reported separately as ``sample_agreement``.
-* Calibration  -- confidence quality via w = 1 - u: mean over queries of
-                  (w if correct else 1 - w), i.e. 1 - mean |correct - w|.
-                  With all predictions correct it equals mean(w), which is how
-                  0.95 / 0.95 / 0.872 -> 0.924 arises in Tables 2 and 4.
-* ECE          -- sum_b |B_b|/n * |acc(B_b) - conf(B_b)| over B equal-width bins.
+* Accuracy     -- tỷ lệ query có dự đoán cuối cùng đúng
+                  (các trường hợp từ chối trả lời được tính là sai).
+* Reliability  -- "correctness of the selected proposition": precision của các
+                  proposition được đưa vào K' (đúng / đã trả lời). Nó bằng
+                  accuracy khi phương pháp không bao giờ từ chối trả lời.
+* Consistency  -- "agreement among sampled outputs": tỷ lệ query có output
+                  cuối cùng trùng với đồng thuận (proposition phổ biến nhất)
+                  của k sample. Không xác định ("--") đối với Standard LLM chỉ
+                  có một output. Độ đồng thuận thô giữa các sample (trung bình
+                  tần suất lớn nhất) được báo cáo riêng là ``sample_agreement``.
+* Calibration  -- chất lượng confidence qua w = 1 - u: trung bình trên các query
+                  của (w nếu đúng, ngược lại 1 - w), tức 1 - mean |correct - w|.
+                  Khi mọi dự đoán đều đúng, nó bằng mean(w), đó là cách
+                  0.95 / 0.95 / 0.872 -> 0.924 xuất hiện trong Tables 2 và 4.
+* ECE          -- sum_b |B_b|/n * |acc(B_b) - conf(B_b)| trên B bin có độ rộng bằng nhau.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def expected_calibration_error(confidences: Sequence[float], correct: Sequence[b
     if conf.size == 0:
         return float("nan")
     edges = np.linspace(0.0, 1.0, n_bins + 1)
-    # bin b = (edges[b], edges[b+1]]; confidence 0 goes to the first bin
+    # bin b = (edges[b], edges[b+1]]; confidence 0 được xếp vào bin đầu tiên
     ids = np.clip(np.digitize(conf, edges[1:-1], right=True), 0, n_bins - 1)
     ece = 0.0
     for b in range(n_bins):

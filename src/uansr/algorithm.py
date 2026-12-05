@@ -1,7 +1,7 @@
 """Algorithm 1 -- UANSR: Uncertainty-Aware Neuro-Symbolic Reasoning.
 
-    1  S <- {M(x)^(1..k)}                       multi-sample generation
-    2  P <- Extract(S)                          proposition extraction
+    1  S <- {M(x)^(1..k)}                       sinh nhiều sample
+    2  P <- Extract(S)                          trích xuất proposition
     3  group identical propositions -> {c_1..c_m}
     4  for each c_j:
     5      f_j = count(c_j) / k
@@ -9,15 +9,15 @@
     7      D_j = 1 - f_j
     8      u_j = alpha*H_j + beta*D_j
     9      w_j = 1 - u_j
-   10      s_j  (semantic consistency)
+   10      s_j  (độ nhất quán ngữ nghĩa)
    11      Score(c_j) = f_j * w_j + lambda * s_j
    12  c* = argmax_j Score(c_j)
    13  K' = {(c*, u*, w*)}
 
-Optional (Section 4.3, "scoring and filtering" stage of Section 5.2):
-hard threshold ``tau`` -- candidates with u_j > tau are excluded; if no
-candidate survives, the method abstains (K' = {}). ``tau=None`` disables
-filtering, which is the behaviour of Algorithm 1 as written.
+Tùy chọn (Section 4.3, giai đoạn "scoring and filtering" của Section 5.2):
+threshold cứng ``tau`` -- các candidate có u_j > tau bị loại; nếu không còn
+candidate nào, phương pháp từ chối trả lời (K' = {}). ``tau=None`` tắt việc
+lọc, đúng với hành vi của Algorithm 1 như được mô tả.
 """
 from __future__ import annotations
 
@@ -34,13 +34,13 @@ from .uncertainty import (ENTROPY_SOURCES, PHI, TOKEN_AGGS, disagreement, sample
 
 @dataclass
 class UANSRConfig:
-    k: int = 5                       # samples per query (paper: k = 5)
-    alpha: float = 0.5               # entropy weight (paper: 0.5)
-    beta: float = 0.5                # disagreement weight (paper: 0.5)
-    lam: float = 0.5                 # lambda for semantic consistency (NOT given in paper)
+    k: int = 5                       # số sample mỗi query (bài báo: k = 5)
+    alpha: float = 0.5               # trọng số entropy (bài báo: 0.5)
+    beta: float = 0.5                # trọng số bất đồng (bài báo: 0.5)
+    lam: float = 0.5                 # lambda cho độ nhất quán ngữ nghĩa (KHÔNG có trong bài báo)
     entropy_source: str = "sample"   # "sample" (Alg. 1) | "token" (Sec. 4.2)
-    token_entropy_agg: str = "max"   # max | mean | first ("mean" is length-biased)
-    tau: Optional[float] = None      # hard filtering threshold; None = off
+    token_entropy_agg: str = "max"   # max | mean | first ("mean" bị thiên lệch theo độ dài)
+    tau: Optional[float] = None      # threshold lọc cứng; None = tắt
     phi: str = "linear"              # w = phi(u) = 1 - u
 
     def __post_init__(self) -> None:
@@ -73,7 +73,7 @@ class UANSR:
         self.semantic = semantic or SemanticScorer()
         self.phi = PHI[self.cfg.phi]
 
-    # ---- lines 2-11 -------------------------------------------------------
+    # ---- dòng 2-11 --------------------------------------------------------
     def score_candidates(self, query: Query, samples: Sequence[Sample]) -> tuple[List[Candidate], List[Optional[str]]]:
         k = len(samples)
         if k == 0:
@@ -104,7 +104,7 @@ class UANSR:
             ))
         return cands, answers
 
-    # ---- lines 12-13 ------------------------------------------------------
+    # ---- dòng 12-13 -------------------------------------------------------
     def select(self, cands: List[Candidate]) -> Optional[Candidate]:
         pool = cands
         if self.cfg.tau is not None:
@@ -113,7 +113,7 @@ class UANSR:
             pool = [c for c in cands if not c.filtered]
         if not pool:
             return None
-        # argmax Score; deterministic tie-break: lower u, higher f, earlier first occurrence
+        # argmax Score; phá hòa tất định: u thấp hơn, f cao hơn, xuất hiện lần đầu sớm hơn
         return max(pool, key=lambda c: (round(c.score, 12), -round(c.uncertainty, 12),
                                         c.frequency, -c.first_index))
 

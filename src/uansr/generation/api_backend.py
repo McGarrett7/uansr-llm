@@ -1,19 +1,20 @@
-"""LLM backend over an OpenAI-compatible Chat Completions API.
+"""LLM backend dùng Chat Completions API tương thích OpenAI.
 
-Works with any provider exposing ``POST {base_url}/chat/completions`` in the
-OpenAI format (DeepSeek, OpenRouter, vLLM, ...). Standard library only.
+Hoạt động với mọi nhà cung cấp có endpoint ``POST {base_url}/chat/completions`` theo
+định dạng OpenAI (DeepSeek, OpenRouter, vLLM, ...). Chỉ dùng thư viện chuẩn.
 
-* API key: read from the environment variable named by ``api_key_env``
-  (default ``UANSR_API_KEY``); never stored in configs or results.
-* k samples: k separate requests (``n`` is not supported by every provider),
-  each with a per-(seed, qid, i) ``seed`` -- best effort, providers may ignore it.
-* Standard LLM: one request at temperature 0.
-* Token entropy: from ``logprobs`` / ``top_logprobs`` when the provider returns
-  them (top-K renormalised, divided by ln K, answer span only -- same
-  convention as the HF backend). Without logprobs ``token_entropies`` is empty
-  and only the sample-based H of Algorithm 1 is meaningful.
-* Responses are cached on disk (``cache_dir``), so re-running an experiment is
-  free and gives exactly the same samples.
+* API key: đọc từ biến môi trường có tên trong ``api_key_env``
+  (mặc định ``UANSR_API_KEY``); không bao giờ lưu vào config hay kết quả.
+* k sample: k request riêng biệt (không phải nhà cung cấp nào cũng hỗ trợ ``n``),
+  mỗi request có ``seed`` riêng theo (seed, qid, i) -- chỉ là best effort, nhà cung
+  cấp có thể bỏ qua.
+* Standard LLM: một request với temperature 0.
+* Token entropy: lấy từ ``logprobs`` / ``top_logprobs`` khi nhà cung cấp trả về
+  (chuẩn hoá lại top-K, chia cho ln K, chỉ tính trên answer span -- cùng quy ước
+  với HF backend). Nếu không có logprobs thì ``token_entropies`` rỗng và chỉ
+  H dựa trên sample của Algorithm 1 là có ý nghĩa.
+* Response được cache trên đĩa (``cache_dir``), nên chạy lại thực nghiệm
+  không tốn phí và cho ra đúng các sample như cũ.
 """
 from __future__ import annotations
 
@@ -34,13 +35,13 @@ from ..schema import Query, Sample
 from .base import LLMBackend
 from .hf_backend import PROMPTS, answer_span, query_seed
 
-RETRY_STATUS = {408, 409, 500, 502, 503, 504}  # 429 handled separately (shared cooldown)
-# leaked special tokens such as "<｜begin▁of▁sentence｜>" (seen when output hits max_tokens)
+RETRY_STATUS = {408, 409, 500, 502, 503, 504}  # 429 được xử lý riêng (cooldown dùng chung)
+# special token bị lọt ra như "<｜begin▁of▁sentence｜>" (gặp khi output chạm max_tokens)
 SPECIAL_TOKEN_RE = re.compile(r"<[｜|][^<>]{0,64}[｜|]>")
 
 
 def entropies_from_logprobs(content: List[Dict[str, Any]], top_k: int) -> tuple:
-    """(token_texts, normalised entropies, total logprob) from an OpenAI ``logprobs.content``."""
+    """(token_texts, entropy đã chuẩn hoá, tổng logprob) từ ``logprobs.content`` của OpenAI."""
     texts, ents, total = [], [], 0.0
     for item in content or []:
         tok = item.get("token", "")
@@ -103,10 +104,10 @@ class APIBackend(LLMBackend):
             time.sleep(min(remaining, 5.0))
 
     def _on_rate_limit(self, detail: str) -> None:
-        """429: pause *all* threads (the limit is per key), with growing wait."""
+        """429: tạm dừng *tất cả* các thread (giới hạn tính theo key), thời gian chờ tăng dần."""
         with self._lock:
             now = time.time()
-            if self._cooldown_until > now:  # another thread already backed off
+            if self._cooldown_until > now:  # một thread khác đã lùi lại rồi
                 return
             self._rate_wait = min(self.max_rate_wait, self._rate_wait * 2 if self._rate_wait else 30.0)
             self._cooldown_until = now + self._rate_wait
@@ -124,7 +125,7 @@ class APIBackend(LLMBackend):
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     out = json.loads(resp.read().decode("utf-8"))
                 with self._lock:
-                    self._rate_wait = 0.0  # back to normal after a success
+                    self._rate_wait = 0.0  # trở lại bình thường sau một lần thành công
                 return out
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", "replace")[:500]
@@ -152,13 +153,13 @@ class APIBackend(LLMBackend):
                 with open(path, "r", encoding="utf-8") as fh:
                     return json.load(fh)
             except (json.JSONDecodeError, OSError):
-                pass  # truncated file (process killed mid-write): fetch again
+                pass  # file bị cắt cụt (process bị kill giữa lúc ghi): gọi lại
         out = self._post(body)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False)
-        os.replace(tmp, path)  # atomic: a cache file is either complete or absent
+        os.replace(tmp, path)  # atomic: file cache hoặc đầy đủ hoặc không tồn tại
         return out
 
     # --------------------------------------------------------------- backend
@@ -192,15 +193,15 @@ class APIBackend(LLMBackend):
         if self.concurrency <= 1:
             return [self._one(query, self.temperature, s) for s in seeds]
         with ThreadPoolExecutor(max_workers=min(self.concurrency, k)) as pool:
-            return list(pool.map(lambda s: self._one(query, self.temperature, s), seeds))  # order kept
+            return list(pool.map(lambda s: self._one(query, self.temperature, s), seeds))  # giữ nguyên thứ tự
 
     def greedy(self, query: Query) -> Sample:
         return self._one(query, 0.0, query_seed(self.seed, query.qid) % (2 ** 31))
 
     def prefetch(self, queries: Sequence[Query], k: int, workers: int = 24) -> None:
-        """Send every request of the run (k samples + greedy per query) concurrently
-        to fill the cache; the experiment loop then reads the same samples from it.
-        Results do not depend on ``workers`` (each request has a fixed seed)."""
+        """Gửi đồng thời mọi request của lần chạy (k sample + greedy cho mỗi query)
+        để nạp cache; vòng lặp thực nghiệm sau đó đọc lại đúng các sample này từ cache.
+        Kết quả không phụ thuộc vào ``workers`` (mỗi request có seed cố định)."""
         jobs = []
         for q in queries:
             base = query_seed(self.seed, q.qid)

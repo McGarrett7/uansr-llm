@@ -1,22 +1,23 @@
-"""Semantic consistency score s_j in [0, 1] (Algorithm 1, line 10).
+"""Điểm nhất quán ngữ nghĩa s_j thuộc [0, 1] (Algorithm 1, dòng 10).
 
-The paper defines s_j as "the alignment of each candidate with the dominant
-semantic pattern in the sample set" without giving a formula. We implement it
-as the mean semantic similarity between candidate c_j and every extracted
-sample proposition (unparseable samples contribute 0):
+Bài báo định nghĩa s_j là "the alignment of each candidate with the dominant
+semantic pattern in the sample set" nhưng không đưa ra công thức. Ở đây ta cài
+đặt nó là độ tương đồng ngữ nghĩa trung bình giữa candidate c_j và mọi
+proposition trích xuất từ các sample (sample không parse được đóng góp 0):
 
     s_j = (1/k) * sum_i sim(c_j, p^(i))
 
-sim = 1 for identical propositions; otherwise character-trigram cosine for
-text and 0 for two different integers. The similarity function is
-pluggable (e.g. an embedding model) via ``SemanticScorer(sim_fn=...)``.
+sim = 1 với các proposition giống hệt nhau; ngược lại dùng cosine trên
+trigram ký tự đối với văn bản và 0 đối với hai số nguyên khác nhau. Hàm
+tương đồng có thể thay thế (ví dụ một embedding model) qua
+``SemanticScorer(sim_fn=...)``.
 
-Distinct integers are deliberately *not* given partial similarity: an
-arithmetic result is either right or wrong, and a closeness score
-(``numeric_similarity``) would reward the answer lying in the middle of the
-other samples. Because the arithmetic distractors are built around the gold
-answer (gold +/- 1, gold +/- 10), that would leak the gold answer into s_j.
-``numeric_similarity`` is kept for opt-in experiments only.
+Các số nguyên khác nhau được cố ý *không* cho độ tương đồng một phần: kết quả
+số học chỉ có đúng hoặc sai, và một điểm gần đúng (``numeric_similarity``) sẽ
+thưởng cho câu trả lời nằm ở giữa các sample khác. Vì các distractor số học
+được xây dựng quanh đáp án gold (gold +/- 1, gold +/- 10), điều đó sẽ làm rò
+rỉ đáp án gold vào s_j. ``numeric_similarity`` chỉ được giữ lại cho các thí
+nghiệm bật tùy chọn.
 """
 from __future__ import annotations
 
@@ -54,12 +55,12 @@ def default_similarity(a: str, b: str) -> float:
     if a == b:
         return 1.0
     if _as_int(a) is not None and _as_int(b) is not None:
-        return 0.0  # different numbers: no partial credit (see module docstring)
+        return 0.0  # số khác nhau: không cho điểm một phần (xem docstring của module)
     return trigram_cosine(a, b)
 
 
 def similarity_with_numeric_closeness(a: str, b: str) -> float:
-    """Opt-in variant: relative closeness for integers (leaks gold, see docstring)."""
+    """Biến thể tùy chọn: độ gần tương đối cho số nguyên (rò rỉ gold, xem docstring)."""
     if a == b:
         return 1.0
     ia, ib = _as_int(a), _as_int(b)

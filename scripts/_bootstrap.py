@@ -1,4 +1,4 @@
-"""Make ``src/`` importable when scripts are run without ``pip install -e .``."""
+"""Cho phép import ``src/`` khi chạy script mà không cần ``pip install -e .``."""
 import os
 import sys
 

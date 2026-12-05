@@ -1,4 +1,4 @@
-"""Experiment runner (Section 5): datasets x methods x seeds -> metrics/tables."""
+"""Bộ chạy thực nghiệm (Section 5): dataset x phương pháp x seed -> metric/bảng."""
 from __future__ import annotations
 
 import copy
@@ -57,7 +57,7 @@ def load_config(path: str) -> Dict[str, Any]:
         return merge_config(json.load(fh))
 
 
-# ---------------------------------------------------------------- methods ---
+# ------------------------------------------------------------ phương pháp ---
 def _uansr_prediction(name: str, q: Query, res, majority: Optional[str], agreement: float,
                       extractor: PropositionExtractor) -> Prediction:
     sel = res.selected
@@ -78,7 +78,7 @@ def _uansr_infer_prediction(name: str, q: Query, algo: UANSR, samples, majority,
     cands, _ = algo.score_candidates(q, samples)
     kb = [KnowledgeItem(proposition=c.proposition, truth=1, uncertainty=c.uncertainty,
                         confidence=c.confidence, answer=c.answer, score=c.score) for c in cands]
-    # candidate answers to one query are mutually exclusive: p_i |= not p_j
+    # các candidate answer của cùng một query loại trừ lẫn nhau: p_i |= not p_j
     kb2 = infer(kb, tau=params.get("tau"), mode=params.get("filter_mode", "hard"),
                 conflict=lambda a, b: a.answer != b.answer, psi=params.get("psi", "max"))
     best = kb2[0] if kb2 else None
@@ -103,7 +103,7 @@ def _build_methods(cfg: Dict[str, Any], extractor: PropositionExtractor):
     return out
 
 
-# -------------------------------------------------------------------- run ---
+# ------------------------------------------------------------------- chạy ---
 def run_seed(cfg: Dict[str, Any], seed: int, data: Dict[str, List[Query]]) -> Dict[str, Any]:
     backend = build_backend(cfg["backend"], seed)
     extractor = PropositionExtractor()
@@ -112,7 +112,7 @@ def run_seed(cfg: Dict[str, Any], seed: int, data: Dict[str, List[Query]]) -> Di
     preds: Dict[str, List[Prediction]] = {m["name"]: [] for m, _, _ in methods}
     records: List[Dict[str, Any]] = []
     t0 = time.perf_counter()
-    if hasattr(backend, "prefetch"):  # API backend: fetch all requests concurrently into the cache
+    if hasattr(backend, "prefetch"):  # API backend: gửi đồng thời mọi request để nạp vào cache
         backend.prefetch([q for task in cfg["tasks"] for q in data[task]], k,
                          workers=cfg["backend"].get("workers", 24))
     for task in cfg["tasks"]:
@@ -160,14 +160,14 @@ def run_seed(cfg: Dict[str, Any], seed: int, data: Dict[str, List[Query]]) -> Di
 
 
 def overall_summary(cfg: Dict[str, Any], seed_result: Dict[str, Any]) -> Dict[str, Any]:
-    """Table 4 for the main method: task-level (n = #tasks) and query-level."""
+    """Table 4 cho phương pháp chính: mức task (n = #task) và mức query."""
     name = cfg["main_method"]
     m = seed_result["metrics"][name]
     preds = seed_result["predictions"][name]
     from .metrics import calibration_scores
     task_acc = [m[t]["accuracy"] for t in cfg["tasks"]]
     task_cal = [m[t]["calibration"] for t in cfg["tasks"] if m[t]["calibration"] is not None]
-    # a task whose predictions were all filtered out (tau) has no ECE
+    # task có toàn bộ dự đoán bị lọc bỏ (tau) thì không có ECE
     task_ece = [m[t]["ece"] for t in cfg["tasks"] if m[t]["ece"] is not None]
     return {
         "method": name,
