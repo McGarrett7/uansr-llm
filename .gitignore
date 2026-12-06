@@ -13,3 +13,6 @@ cache/
 
 requirements.txt
 requirements-llm.txt
+
+# báo cáo kết quả (chỉ giữ ở máy local)
+reports/
