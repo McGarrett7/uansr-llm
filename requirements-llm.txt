@@ -1,4 +1,0 @@
-# Optional: only needed for the real-LLM backend (configs/hf_llm.json)
--r requirements.txt
-torch>=2.1
-transformers>=4.40
