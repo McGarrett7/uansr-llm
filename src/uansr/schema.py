@@ -48,7 +48,7 @@ class Sample:
 
 @dataclass
 class Candidate:
-    """Một nhóm các proposition giống hệt nhau c_j cùng mọi tín hiệu của Algorithm 1."""
+    """Một nhóm các proposition giống hệt nhau c_j cùng mọi tín hiệu của UANSR (f, H, D, u, w, s, Score)."""
 
     answer: str
     proposition: str

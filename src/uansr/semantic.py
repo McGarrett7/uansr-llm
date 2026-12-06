@@ -1,8 +1,7 @@
-"""Điểm nhất quán ngữ nghĩa s_j thuộc [0, 1] (Algorithm 1, dòng 10).
+"""Điểm nhất quán ngữ nghĩa s_j thuộc [0, 1].
 
-Bài báo định nghĩa s_j là "the alignment of each candidate with the dominant
-semantic pattern in the sample set" nhưng không đưa ra công thức. Ở đây ta cài
-đặt nó là độ tương đồng ngữ nghĩa trung bình giữa candidate c_j và mọi
+s_j đo mức phù hợp của candidate với xu hướng ngữ nghĩa chung của tập sample.
+Ở đây ta cài đặt nó là độ tương đồng ngữ nghĩa trung bình giữa candidate c_j và mọi
 proposition trích xuất từ các sample (sample không parse được đóng góp 0):
 
     s_j = (1/k) * sum_i sim(c_j, p^(i))

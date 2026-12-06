@@ -1,4 +1,4 @@
-"""Tóm tắt thống kê (Table 4): trung bình, độ lệch chuẩn và khoảng tin cậy 95% (CI)."""
+"""Tóm tắt thống kê: trung bình, độ lệch chuẩn và khoảng tin cậy 95% (CI)."""
 from __future__ import annotations
 
 import math

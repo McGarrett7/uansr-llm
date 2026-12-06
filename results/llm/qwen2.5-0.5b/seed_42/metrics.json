@@ -162,7 +162,7 @@
         "sample_agreement": 0.816
       }
     },
-    "UANSR (token entropy, Sec. 4.2)": {
+    "UANSR (token entropy)": {
       "overall": {
         "n": 300,
         "accuracy": 0.6766666666666666,
@@ -432,7 +432,7 @@
         "sample_agreement": 0.816
       }
     },
-    "UANSR-Infer (Sec. 4.3 operator)": {
+    "UANSR-Infer": {
       "overall": {
         "n": 300,
         "accuracy": 0.6733333333333333,

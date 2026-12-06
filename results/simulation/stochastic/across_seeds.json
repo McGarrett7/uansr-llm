@@ -92,7 +92,7 @@
       "ci_high": 0.13110030343005333
     }
   },
-  "UANSR (token entropy, Sec. 4.2)": {
+  "UANSR (token entropy)": {
     "accuracy": {
       "n": 5,
       "mean": 0.9313333333333332,
@@ -277,7 +277,7 @@
       "ci_high": 0.12574470926695763
     }
   },
-  "UANSR-Infer (Sec. 4.3 operator)": {
+  "UANSR-Infer": {
     "accuracy": {
       "n": 5,
       "mean": 0.9333333333333333,

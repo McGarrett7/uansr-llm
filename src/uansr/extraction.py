@@ -3,7 +3,7 @@
 Văn bản thô của LLM được ánh xạ về một câu trả lời chuẩn (thực thể / khái niệm / số nguyên),
 sau đó được biểu diễn thành một proposition ký hiệu, ví dụ
 ``located_in(Eiffel Tower, Paris)`` hoặc ``equals(3+2, 5)``.
-Gom nhóm "các proposition giống nhau" (Algorithm 1, dòng 3) = gom nhóm các câu trả lời
+Gom nhóm "các proposition giống nhau" (bước 3 của thuật toán, xem algorithm.py) = gom nhóm các câu trả lời
 chuẩn bằng nhau.
 """
 from __future__ import annotations

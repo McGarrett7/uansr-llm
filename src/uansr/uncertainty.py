@@ -1,13 +1,13 @@
-"""Định lượng độ bất định (Section 4.2 và Algorithm 1, dòng 5-9).
+"""Định lượng độ bất định (bước 5-9 của thuật toán, xem algorithm.py).
 
     u(p) = alpha * H(p) + beta * D(p),   w = phi(u) = 1 - u
 
-Hỗ trợ hai nguồn entropy vì bài báo mô tả cả hai:
-  * ``"sample"`` (Algorithm 1, dòng 6: "entropy H_j over sample distribution"):
+Hỗ trợ hai nguồn entropy:
+  * ``"sample"`` (mặc định, entropy H_j trên phân phối sample):
     Shannon entropy của phân phối thực nghiệm của các candidate trên k
     sample, chuẩn hóa bằng ln(k) để H thuộc [0, 1].
-  * ``"token"`` (Section 4.2: "entropy of the token-level probability
-    distribution associated with p"): token entropy đã chuẩn hóa của
+  * ``"token"`` (entropy của phân phối xác suất mức token
+    gắn với p): token entropy đã chuẩn hóa của
     answer span, gộp theo từng sample, rồi lấy trung bình trên các sample
     sinh ra candidate c_j.
 
@@ -69,12 +69,12 @@ def token_entropy(per_sample_token_entropies: Iterable[Sequence[float]],
 
 
 def disagreement(frequency: float) -> float:
-    """D_j = 1 - f_j (Algorithm 1, dòng 7)."""
+    """D_j = 1 - f_j."""
     return 1.0 - frequency
 
 
 def uncertainty_score(h: float, d: float, alpha: float = 0.5, beta: float = 0.5) -> float:
-    """u = alpha*H + beta*D, cắt về đoạn [0, 1] (phương trình trong Section 4.2)."""
+    """u = alpha*H + beta*D, cắt về đoạn [0, 1]."""
     if alpha < 0 or beta < 0:
         raise ValueError("alpha and beta must be non-negative")
     return float(min(1.0, max(0.0, alpha * h + beta * d)))

@@ -1,6 +1,6 @@
 {
   "name": "llm/deepseek-v4.1-flash",
-  "_comment": "Section 5 setting (k=5, alpha=beta=0.5, lambda=0.5, seed 42) with samples from a real LLM via an OpenAI-compatible API. API key from env var UANSR_API_KEY (never stored here). Responses are cached in cache/api so re-runs are free and identical. This endpoint returns no logprobs, so the token-entropy ablation (Sec. 4.2) is omitted.",
+  "_comment": "Same setting as the simulations (k=5, alpha=beta=0.5, lambda=0.5, seed 42) with samples from a real LLM via an OpenAI-compatible API. API key from env var UANSR_API_KEY (never stored here). Responses are cached in cache/api so re-runs are free and identical. This endpoint returns no logprobs, so the token-entropy ablation is omitted.",
   "data_dir": "data",
   "output_dir": "results",
   "dataset_seed": 2024,
@@ -87,7 +87,7 @@
       }
     },
     {
-      "name": "UANSR-Infer (Sec. 4.3 operator)",
+      "name": "UANSR-Infer",
       "type": "uansr_infer",
       "params": {
         "psi": "max"

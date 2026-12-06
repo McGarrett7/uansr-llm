@@ -67,7 +67,7 @@
   ],
   "ablations": [
     {
-      "name": "UANSR (token entropy, Sec. 4.2)",
+      "name": "UANSR (token entropy)",
       "type": "uansr",
       "params": {
         "entropy_source": "token"
@@ -104,7 +104,7 @@
       }
     },
     {
-      "name": "UANSR-Infer (Sec. 4.3 operator)",
+      "name": "UANSR-Infer",
       "type": "uansr_infer",
       "params": {
         "psi": "max"

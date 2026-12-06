@@ -1,8 +1,8 @@
-"""Dataset số học (suy luận tất định) (Table 1: 100 query, không gian đầu ra
+"""Dataset số học (suy luận tất định) (100 query, không gian đầu ra
 số hữu hạn, loại bất định = conflict).
 
 Các query được sinh tất định từ một seed cố định. Query đầu tiên là
-ví dụ xuyên suốt của bài báo "3+2=?" với đáp án mâu thuẫn "6".
+ví dụ minh hoạ "3+2=?" với đáp án mâu thuẫn "6".
 Các distractor mô phỏng những mâu thuẫn số học điển hình của LLM: lệch một đơn vị,
 nhầm toán tử và sai sót khi nhớ/mượn.
 """
@@ -35,7 +35,7 @@ def generate_arithmetic(n: int = 100, seed: int = 2024) -> List[Tuple[str, str, 
     rng = random.Random(seed)
     items: List[Tuple[str, str, List[str], dict]] = []
     seen = set()
-    # ví dụ của bài báo đứng đầu
+    # ví dụ minh hoạ đứng đầu
     first = (3, "+", 2)
     plan = [first]
     n_add, n_sub = int(round(n * 0.4)), int(round(n * 0.3))

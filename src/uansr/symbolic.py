@@ -1,4 +1,4 @@
-"""Toán tử suy luận tổng quát có xét độ bất định K' = Infer(K, u) (Section 4.3).
+"""Toán tử suy luận tổng quát có xét độ bất định K' = Infer(K, u).
 
 Ba giai đoạn:
   (i)   lọc có xét độ bất định  -- w_i = phi(u_i); cứng (bỏ u_i > tau)
@@ -6,11 +6,11 @@ Ba giai đoạn:
   (ii)  giải quyết xung đột dựa trên độ bất định --
         C* = argmin_{C' subset C, consistent} sum u_i trên các tập con nhất
         quán *cực đại* (giới hạn ở tập con cực đại tránh nghiệm tầm thường là
-        tập rỗng, khớp với "selects a maximally consistent subset");
+        tập rỗng);
   (iii) lan truyền độ bất định có kiểm soát -- với luật r: p_1..p_k -> q,
         u(q) = Psi(u_1..u_k) với Psi thuộc {max, mean, tconorm}.
 
-Algorithm 1 (dùng trong các thí nghiệm) là trường hợp đặc biệt dựa trên xếp
+Thuật toán UANSR chính (algorithm.py) là trường hợp đặc biệt dựa trên xếp
 hạng; module này được cung cấp cho đầy đủ và được đánh giá như một ablation
 ("UANSR-Infer"), trong đó các candidate của một query loại trừ lẫn nhau.
 """

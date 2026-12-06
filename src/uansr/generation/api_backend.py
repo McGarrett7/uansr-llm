@@ -12,7 +12,7 @@ Hoạt động với mọi nhà cung cấp có endpoint ``POST {base_url}/chat/c
 * Token entropy: lấy từ ``logprobs`` / ``top_logprobs`` khi nhà cung cấp trả về
   (chuẩn hoá lại top-K, chia cho ln K, chỉ tính trên answer span -- cùng quy ước
   với HF backend). Nếu không có logprobs thì ``token_entropies`` rỗng và chỉ
-  H dựa trên sample của Algorithm 1 là có ý nghĩa.
+  H tính trên phân phối k sample là có ý nghĩa.
 * Response được cache trên đĩa (``cache_dir``), nên chạy lại thực nghiệm
   không tốn phí và cho ra đúng các sample như cũ.
 """

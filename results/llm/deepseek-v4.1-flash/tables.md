@@ -2,7 +2,7 @@
 
 - backend: `{'type': 'api', 'scenario': 'pattern', 'temperature': 0.7, 'top_k_vocab': 20, 'base_url': 'https://inference.14092005.xyz/openai/v1', 'model': 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'top_p': 1.0, 'max_tokens': 12, 'logprobs': False, 'top_logprobs': 20, 'api_key_env': 'UANSR_API_KEY', 'cache_dir': 'cache/api', 'extra_body': {'enable_thinking': False}, 'workers': 6}`
 - k = 5, UANSR params: `{'alpha': 0.5, 'beta': 0.5, 'lam': 0.5, 'entropy_source': 'sample', 'token_entropy_agg': 'max', 'tau': None}`
-- seeds: [42] (Tables 1-5 use seed 42)
+- seeds: [42] (single-seed tables use seed 42)
 - runtime (seed 42): 2427.28 s
 
 ## Dataset Description
@@ -48,7 +48,7 @@
 | UANSR (alpha=1, beta=0) | w = 1 - u | 0.983 | 0.983 | 0.997 | 0.982 | 0.018 | 0.015 | 0.994 |
 | UANSR (alpha=0, beta=1) | w = 1 - u | 0.987 | 0.987 | 1.000 | 0.981 | 0.019 | 0.016 | 0.994 |
 | UANSR + filtering (tau = 0.5) | w = 1 - u | 0.983 | 0.987 | 1.000 | 0.983 | 0.017 | 0.015 | 0.994 |
-| UANSR-Infer (Sec. 4.3 operator) | w = 1 - u | 0.987 | 0.987 | 1.000 | 0.980 | 0.020 | 0.017 | 0.994 |
+| UANSR-Infer | w = 1 - u | 0.987 | 0.987 | 1.000 | 0.980 | 0.020 | 0.017 | 0.994 |
 
 ## Overall Performance with Confidence Interval (UANSR)
 
@@ -86,6 +86,6 @@
 | UANSR + filtering (tau = 0.5) | Factual | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |
 | UANSR + filtering (tau = 0.5) | Commonsense | 0.950 | 0.960 | 1.000 | 0.947 | 0.053 |
 | UANSR + filtering (tau = 0.5) | Arithmetic | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |
-| UANSR-Infer (Sec. 4.3 operator) | Factual | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |
-| UANSR-Infer (Sec. 4.3 operator) | Commonsense | 0.960 | 0.960 | 1.000 | 0.941 | 0.059 |
-| UANSR-Infer (Sec. 4.3 operator) | Arithmetic | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |
+| UANSR-Infer | Factual | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |
+| UANSR-Infer | Commonsense | 0.960 | 0.960 | 1.000 | 0.941 | 0.059 |
+| UANSR-Infer | Arithmetic | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 |

@@ -1,4 +1,4 @@
-"""Algorithm 1 -- UANSR: Uncertainty-Aware Neuro-Symbolic Reasoning.
+"""UANSR: Uncertainty-Aware Neuro-Symbolic Reasoning.
 
     1  S <- {M(x)^(1..k)}                       sinh nhiều sample
     2  P <- Extract(S)                          trích xuất proposition
@@ -14,10 +14,9 @@
    12  c* = argmax_j Score(c_j)
    13  K' = {(c*, u*, w*)}
 
-Tùy chọn (Section 4.3, giai đoạn "scoring and filtering" của Section 5.2):
-threshold cứng ``tau`` -- các candidate có u_j > tau bị loại; nếu không còn
-candidate nào, phương pháp từ chối trả lời (K' = {}). ``tau=None`` tắt việc
-lọc, đúng với hành vi của Algorithm 1 như được mô tả.
+Tùy chọn: threshold cứng ``tau`` -- các candidate có u_j > tau bị loại; nếu không còn
+candidate nào, phương pháp từ chối trả lời (K' = {}). ``tau=None`` (mặc định) tắt việc
+lọc.
 """
 from __future__ import annotations
 
@@ -34,11 +33,11 @@ from .uncertainty import (ENTROPY_SOURCES, PHI, TOKEN_AGGS, disagreement, sample
 
 @dataclass
 class UANSRConfig:
-    k: int = 5                       # số sample mỗi query (bài báo: k = 5)
-    alpha: float = 0.5               # trọng số entropy (bài báo: 0.5)
-    beta: float = 0.5                # trọng số bất đồng (bài báo: 0.5)
-    lam: float = 0.5                 # lambda cho độ nhất quán ngữ nghĩa (KHÔNG có trong bài báo)
-    entropy_source: str = "sample"   # "sample" (Alg. 1) | "token" (Sec. 4.2)
+    k: int = 5                       # số sample mỗi query
+    alpha: float = 0.5               # trọng số entropy
+    beta: float = 0.5                # trọng số bất đồng
+    lam: float = 0.5                 # lambda cho độ nhất quán ngữ nghĩa
+    entropy_source: str = "sample"   # "sample" (trên k sample) | "token" (token entropy)
     token_entropy_agg: str = "max"   # max | mean | first ("mean" bị thiên lệch theo độ dài)
     tau: Optional[float] = None      # threshold lọc cứng; None = tắt
     phi: str = "linear"              # w = phi(u) = 1 - u

@@ -378,7 +378,7 @@
         "sample_agreement": 1.0
       }
     },
-    "UANSR-Infer (Sec. 4.3 operator)": {
+    "UANSR-Infer": {
       "overall": {
         "n": 300,
         "accuracy": 0.9866666666666667,

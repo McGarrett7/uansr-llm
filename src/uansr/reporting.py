@@ -1,4 +1,5 @@
-"""Bảng Markdown + LaTeX tương ứng với Tables 1-4 của bài báo (+ ablation)."""
+"""Bảng kết quả dạng Markdown + LaTeX: dataset, kết quả theo task, so sánh baseline,
+khoảng tin cậy và ablation."""
 from __future__ import annotations
 
 import os
@@ -48,14 +49,14 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
     M = res["metrics"]
     tables: Dict[str, Dict[str, Any]] = {}
 
-    # Table 1 -- các dataset
+    # Mô tả dataset
     rows = [[DATASET_INFO[t]["name"], DATASET_INFO[t]["task_type"], len(data[t]),
              DATASET_INFO[t]["output_space"], DATASET_INFO[t]["uncertainty_type"]] for t in cfg["tasks"]]
     tables["table1_datasets"] = {"caption": "Dataset Description", "label": "tab:dataset",
                                  "headers": ["Dataset", "Task Type", "#Queries", "Output Space",
                                              "Uncertainty Type"], "rows": rows}
 
-    # Table 2 -- query đại diện cho mỗi task (query đầu tiên) của phương pháp chính
+    # Query đại diện cho mỗi task (query đầu tiên) của phương pháp chính
     rows = []
     by_task = {}
     for r in res["records"]:
@@ -71,7 +72,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
         "label": "tab:results", "headers": ["Task", "Samples", "Final Output", "u", "w", "Accuracy",
                                             "Calibration"], "rows": rows}
 
-    # Table 2b -- kết quả mức dataset của phương pháp chính
+    # Kết quả mức dataset của phương pháp chính
     rows = [[DATASET_INFO[t]["name"], M[main][t]["n"], _f(M[main][t]["accuracy"]),
              _f(M[main][t]["mean_u"]), _f(M[main][t]["mean_w"]), _f(M[main][t]["calibration"]),
              _f(M[main][t]["ece"])] for t in cfg["tasks"]]
@@ -80,7 +81,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
         "headers": ["Task", "#Queries", "Accuracy", "mean u", "mean w", "Calibration", "ECE"],
         "rows": rows}
 
-    # Table 3 -- so sánh với các baseline (định dạng như bài báo)
+    # So sánh với các baseline
     rows = []
     for m in cfg["methods"]:
         name = m["name"]
@@ -97,7 +98,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
                                   "headers": ["Method", "Accuracy", "Reliability", "Consistency",
                                               "Calibration"], "rows": rows}
 
-    # Table 3b -- so sánh số liệu mở rộng (nêu rõ các proxy cho confidence)
+    # So sánh mở rộng (nêu rõ các proxy cho confidence)
     rows = []
     for m in cfg["methods"] + cfg.get("ablations", []):
         name = m["name"]
@@ -111,7 +112,7 @@ def build_tables(cfg: Dict[str, Any], data: Dict[str, List[Query]], res: Dict[st
         "headers": ["Method", "Confidence", "Accuracy", "Reliability", "Consistency", "Calibration",
                     "ECE", "Brier", "Sample agreement"], "rows": rows}
 
-    # Table 4 -- hiệu năng tổng thể kèm khoảng tin cậy (CI)
+    # Hiệu năng tổng thể kèm khoảng tin cậy (CI)
     s = res["summary"]
     ut, uq = s["unit_task"], s["unit_query"]
     ci = lambda d: "--" if d["ci_low"] is None else f"[{d['ci_low']:.3f}, {d['ci_high']:.3f}]"
@@ -158,7 +159,7 @@ def write_reports(cfg, data, seed_results, across, out_dir: str) -> None:
     tables = build_tables(cfg, data, res, across)
     md = [f"# Results: {cfg['name']}", "",
           f"- backend: `{cfg['backend']}`", f"- k = {cfg['k']}, UANSR params: `{cfg['uansr']}`",
-          f"- seeds: {cfg['seeds']} (Tables 1-5 use seed {res['seed']})",
+          f"- seeds: {cfg['seeds']} (single-seed tables use seed {res['seed']})",
           f"- runtime (seed {res['seed']}): {res['elapsed_sec']:.2f} s", ""]
     tex = []
     for key, t in tables.items():

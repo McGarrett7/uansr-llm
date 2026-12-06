@@ -1,5 +1,4 @@
-"""Simulator LLM có seed (Section 5.2: "GPU: optional (not required for
-lightweight simulation)"; "we fix the random seed during sample simulation").
+"""Simulator LLM có seed: không cần GPU, kết quả tất định khi cố định seed.
 
 Mô hình sinh cho mỗi query x (tất định khi biết (seed, qid)):
   * một phân phối câu trả lời ẩn pi trên {gold} U distractors
@@ -7,8 +6,8 @@ Mô hình sinh cho mỗi query x (tất định khi biết (seed, qid)):
         được chia cho các distractor ~ Dirichlet(conc) (distractor đầu tiên là
         phương án dễ nhầm lẫn chính);
       - scenario "pattern": k sample tuân theo một mẫu số lượng cố định, ví dụ
-        [4, 1] (4 x gold, 1 x distractor đầu tiên) -- tái hiện đúng thành phần
-        sample được báo cáo trong Table 2 của bài báo;
+        [4, 1] (4 x gold, 1 x distractor đầu tiên) -- dùng cho
+        setting có kiểm soát (4/1, 4/1, 3/2);
   * temperature T: phân phối sampling pi_T ~ pi^(1/T);
   * k sample ~ Categorical(pi_T);
   * một output "greedy" duy nhất (baseline Standard LLM), ``greedy_mode``:
@@ -19,8 +18,8 @@ Mô hình sinh cho mỗi query x (tất định khi biết (seed, qid)):
       - "oracle": argmax pi. KHÔNG phải baseline công bằng: k sample chỉ thấy pi
         qua k lần rút có nhiễu, trong khi output này đọc trực tiếp pi, nên
         majority voting / UANSR không bao giờ vượt được nó về kỳ vọng.
-      - "gold" (mặc định cho "pattern"): luôn trả về câu trả lời gold, như trong
-        thiết lập Table 3 của bài báo (khi đó mọi phương pháp đều đúng theo cách xây dựng);
+      - "gold" (mặc định cho "pattern"): luôn trả về câu trả lời gold (khi đó
+        mọi phương pháp đều đúng theo cách xây dựng; chỉ dùng để kiểm tra);
   * entropy mức token của answer span: decision token mang phân phối top-K
     (pi_T trên các candidate + leak epsilon trên K - |C| vị trí vocabulary
     còn lại), các token còn lại của câu trả lời gần như tất định; mỗi entropy
@@ -198,7 +197,7 @@ class SimulatedLLM(LLMBackend):
         rng = self._rng(query.qid, 2)
         mode = self.cfg.greedy_mode
         if mode == "gold":
-            i, pi_g = 0, pi  # thiết lập của bài báo: baseline một output trả về câu trả lời đúng
+            i, pi_g = 0, pi  # setting kiểm tra: baseline một output trả về câu trả lời đúng
         elif mode == "oracle":
             i, pi_g = int(np.argmax(pi)), pi
         else:  # "sample"

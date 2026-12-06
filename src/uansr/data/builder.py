@@ -1,4 +1,4 @@
-"""Xây dựng / nạp ba dataset đánh giá có kiểm soát (Section 5.1, Table 1)."""
+"""Xây dựng / nạp ba dataset đánh giá có kiểm soát."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,7 @@ from .factual import CAPITALS, DISTRACTOR_ALIASES, LANDMARKS, NO_ARTICLE, WITH_A
 
 TASKS = ("factual", "commonsense", "arithmetic")
 
-# Metadata của Table 1
+# Metadata của các dataset
 DATASET_INFO = {
     "factual": {"name": "Factual", "task_type": "Knowledge Verification",
                 "output_space": "Finite (Entities)", "uncertainty_type": "Hallucination"},

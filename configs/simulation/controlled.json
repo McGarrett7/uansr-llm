@@ -1,6 +1,6 @@
 {
   "name": "simulation/controlled",
-  "_comment": "Reproduces Section 5 setting: k=5, alpha=beta=0.5, fixed seed, simulated sampling whose per-query sample compositions follow Table 2 (factual 4/1, commonsense 4/1, arithmetic 3/2). lambda is NOT specified in the paper (assumed 0.5). SANITY CHECK ONLY: with greedy_mode='gold' and the gold answer always in the majority, every method is correct by construction, so this setting cannot show that UANSR is better than the baselines.",
+  "_comment": "Controlled setting: k=5, alpha=beta=0.5, lambda=0.5, fixed seed, simulated sampling with fixed per-query sample compositions (factual 4/1, commonsense 4/1, arithmetic 3/2). SANITY CHECK ONLY: with greedy_mode='gold' and the gold answer always in the majority, every method is correct by construction, so this setting cannot show that UANSR is better than the baselines.",
   "data_dir": "data",
   "output_dir": "results",
   "dataset_seed": 2024,
@@ -68,7 +68,7 @@
   ],
   "ablations": [
     {
-      "name": "UANSR (token entropy, Sec. 4.2)",
+      "name": "UANSR (token entropy)",
       "type": "uansr",
       "params": {
         "entropy_source": "token"
@@ -105,7 +105,7 @@
       }
     },
     {
-      "name": "UANSR-Infer (Sec. 4.3 operator)",
+      "name": "UANSR-Infer",
       "type": "uansr_infer",
       "params": {
         "psi": "max"

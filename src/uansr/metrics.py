@@ -1,7 +1,4 @@
-"""Các metric đánh giá (Section 5.3).
-
-Bài báo chỉ liệt kê các metric một cách không hình thức; các định nghĩa vận
-hành được dùng ở đây là:
+"""Các metric đánh giá. Định nghĩa vận hành được dùng ở đây:
 
 * Accuracy     -- tỷ lệ query có dự đoán cuối cùng đúng
                   (các trường hợp từ chối trả lời được tính là sai).
@@ -15,8 +12,7 @@ hành được dùng ở đây là:
                   tần suất lớn nhất) được báo cáo riêng là ``sample_agreement``.
 * Calibration  -- chất lượng confidence qua w = 1 - u: trung bình trên các query
                   của (w nếu đúng, ngược lại 1 - w), tức 1 - mean |correct - w|.
-                  Khi mọi dự đoán đều đúng, nó bằng mean(w), đó là cách
-                  0.95 / 0.95 / 0.872 -> 0.924 xuất hiện trong Tables 2 và 4.
+                  Khi mọi dự đoán đều đúng, nó bằng mean(w).
 * ECE          -- sum_b |B_b|/n * |acc(B_b) - conf(B_b)| trên B bin có độ rộng bằng nhau.
 """
 from __future__ import annotations

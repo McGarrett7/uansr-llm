@@ -1,10 +1,10 @@
-"""Dataset kiểm chứng kiến thức sự kiện (Table 1: 100 query, không gian đầu ra
+"""Dataset kiểm chứng kiến thức sự kiện (100 query, không gian đầu ra
 thực thể hữu hạn, loại bất định = hallucination).
 
 Mỗi mục: (subject, gold, gold_aliases, hard_distractors).
 Hard distractor là các hallucination hợp lý (vd. thành phố lớn nhất thay vì
 thủ đô, hoặc một thành phố ở nước láng giềng).
-Mục địa danh đầu tiên tái hiện ví dụ xuyên suốt của bài báo
+Mục địa danh đầu tiên là ví dụ minh hoạ
 ("The Eiffel Tower is in Paris", alternative bị hallucinate là "Berlin").
 """
 from __future__ import annotations

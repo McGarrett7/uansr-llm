@@ -1,10 +1,10 @@
-"""Các baseline của Section 5.3.
+"""Các baseline để so sánh với UANSR.
 
 * Standard LLM     -- một output duy nhất (greedy), không mô hình hóa độ bất định.
-                      Confidence ngầm định của nó là 1.0 ("Overconfident" trong Table 3).
+                      Confidence ngầm định của nó là 1.0 ("Overconfident").
 * Self-consistency -- bỏ phiếu đa số trên cùng k sample mà UANSR sử dụng.
                       Trường hợp hòa được phá bằng lần xuất hiện đầu tiên theo thứ tự sample.
-                      Confidence là "Not modelled" trong Table 3; tỷ lệ phiếu
+                      Confidence là "Not modelled"; tỷ lệ phiếu
                       được lưu trong ``extra`` cho phân tích mở rộng.
 """
 from __future__ import annotations

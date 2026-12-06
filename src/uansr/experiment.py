@@ -1,4 +1,4 @@
-"""Bộ chạy thực nghiệm (Section 5): dataset x phương pháp x seed -> metric/bảng."""
+"""Bộ chạy thực nghiệm: dataset x phương pháp x seed -> metric/bảng."""
 from __future__ import annotations
 
 import copy
@@ -160,7 +160,7 @@ def run_seed(cfg: Dict[str, Any], seed: int, data: Dict[str, List[Query]]) -> Di
 
 
 def overall_summary(cfg: Dict[str, Any], seed_result: Dict[str, Any]) -> Dict[str, Any]:
-    """Table 4 cho phương pháp chính: mức task (n = #task) và mức query."""
+    """Mean / std / 95% CI cho phương pháp chính: mức task (n = #task) và mức query."""
     name = cfg["main_method"]
     m = seed_result["metrics"][name]
     preds = seed_result["predictions"][name]

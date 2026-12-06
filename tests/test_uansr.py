@@ -105,7 +105,7 @@ class TestExtraction(unittest.TestCase):
 
 
 class TestAlgorithm(unittest.TestCase):
-    def test_paper_factual_case(self):
+    def test_factual_4_1_case(self):
         algo = UANSR(UANSRConfig(k=5, alpha=0.5, beta=0.5, lam=0.5))
         res = algo.run(PARIS, [S("Paris"), S("Berlin"), S("Paris"), S("Paris"), S("Paris")])
         self.assertEqual(res.answer, "Paris")
@@ -183,7 +183,7 @@ class TestSymbolic(unittest.TestCase):
 
 
 class TestMetrics(unittest.TestCase):
-    def test_paper_table4_from_table2(self):
+    def test_mean_w_and_ece_when_all_correct(self):
         w = [0.95, 0.95, 0.872]
         self.assertAlmostEqual(sum(w) / 3, 0.924, places=6)
         self.assertAlmostEqual(expected_calibration_error(w, [True] * 3, 10), 0.076, places=6)
